@@ -24,7 +24,7 @@ class Convert
     template <class T> static T from_string(const std::string& str)
     {
       T converted_string;
-      istringstream buffer(str);
+      std::istringstream buffer(str);
       buffer >> converted_string;
       return converted_string;
     }

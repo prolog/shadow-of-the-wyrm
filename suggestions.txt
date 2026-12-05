@@ -16,8 +16,12 @@ Me:
 - ASSET RELEASE: sounds! tiles! assets! if asset zip updated, msg Larzid
 - git push --tags
 - Audio enhancements off for testing
-- continue boost -> std conversion
+
+YARD:
+- spell details on shift+letter
 - what about a theme for Cithriel? something weird and otherworldly
+
+Me again:
 - More recipes as more spell effects are added!
 - regular stanza updates again! XII should be the brothers/rebels returning to
   farstead, XIII Tel's group.
@@ -376,9 +380,6 @@ mission opossumable:
 - alternate tiles e.g. different grass tiles
 - seconded ^^ (Valduk)
 
-YARD:
-- spell details on shift+letter
-
 IceBox: 
 - can the confirm setting be allowed to change on load?
 
@@ -386,7 +387,6 @@ Josh Engdahl
 - Rebindable paging keys
 - User macros
 - hints from in-game characters on instrument effectiveness vs race
-- it would be really dumb and cute if the horn level up message 
 - Add info on the weapon synopsis to the manual
 - max fire res on fire spirits, etc
 - support for "extending" good status effects via drinking multiple potions,
