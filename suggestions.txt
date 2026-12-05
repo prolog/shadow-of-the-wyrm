@@ -17,6 +17,8 @@ Me:
 - git push --tags
 - Audio enhancements off for testing
 
+- the cavern vegetation code
+
 YARD:
 - spell details on shift+letter
 - what about a theme for Cithriel? something weird and otherworldly
