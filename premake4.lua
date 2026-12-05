@@ -1,4 +1,10 @@
 #!lua
+-- This DOES NOT WORK in premake4, but is provided so that you can manually
+-- add the -std=c++17 flag to your makefile if you're using premake4.
+--
+-- It is recommended that you update to premake5.
+-- cppdialect "C++17"
+
 -- Additional include dir for Lua, if necessary.
 --
 -- If installed in your home directory, use an absolute path.  Issues have
