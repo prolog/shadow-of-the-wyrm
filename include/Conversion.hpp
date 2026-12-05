@@ -1,13 +1,13 @@
 #pragma once
+#include <ctime>
+#include <chrono>
 #include <map>
 #include <set>
 #include <sstream>
 #include <string>
 #include <vector>
-#include <time.h>
 #include "common.hpp"
 #include "Colours.hpp"
-#include "EquipmentTypes.hpp"
 
 // Forward declarations
 namespace boost
