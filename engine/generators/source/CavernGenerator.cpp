@@ -1,23 +1,17 @@
 #include <set>
 #include "CavernGenerator.hpp"
 #include "CellularAutomataGenerator.hpp"
-#include "Conversion.hpp"
-#include "Game.hpp"
 #include "GeneratorUtils.hpp"
 #include "ItemManager.hpp"
-#include "ItemProperties.hpp"
-#include "MapExitUtils.hpp"
-#include "MapProperties.hpp"
 #include "TileGenerator.hpp"
 #include "RNG.hpp"
-#include "WorldMapLocationTextKeys.hpp"
 
 using namespace std;
 
 const int CavernGenerator::MIN_NUM_TRAPS = 0;
 const int CavernGenerator::MAX_NUM_TRAPS = 6;
 const int CavernGenerator::PCT_CHANCE_SLIMY = 5;
-const int CavernGenerator::PCT_CHANCE_VEGETATION = 40;
+const int CavernGenerator::PCT_CHANCE_VEGETATION = 20;
 const int CavernGenerator::PCT_CHANCE_FULLY_VEGETATED = 20;
 const pair<int, int> CavernGenerator::TILE_MIN_MAX_PCT_CHANCE_VEGETATION = { 3, 80 };
 
@@ -299,11 +293,15 @@ void CavernGenerator::add_vegetation(MapPtr map)
 {
   if (RNG::percent_chance(PCT_CHANCE_VEGETATION))
   {
-    int pct_chance_tile_vegetation = 100;
+    int pct_chance_tile_vegetation = 0;
 
-    if (!RNG::percent_chance(PCT_CHANCE_FULLY_VEGETATED))
+    if (RNG::percent_chance(PCT_CHANCE_FULLY_VEGETATED))
     {
-      pct_chance_tile_vegetation = RNG::x_in_y_chance(TILE_MIN_MAX_PCT_CHANCE_VEGETATION);
+      pct_chance_tile_vegetation = 100;
+    }
+    else
+    {
+      pct_chance_tile_vegetation = RNG::range(TILE_MIN_MAX_PCT_CHANCE_VEGETATION.first, TILE_MIN_MAX_PCT_CHANCE_VEGETATION.second);
     }
 
     TileGenerator tg;
@@ -329,7 +327,9 @@ void CavernGenerator::add_vegetation(MapPtr map)
         {
           TilePtr tile = map->at(y, x);
 
-          if (tile != nullptr && tile->get_tile_type() == TileType::TILE_TYPE_DUNGEON)
+          if (tile != nullptr && 
+              tile->get_tile_type() == TileType::TILE_TYPE_DUNGEON &&
+              RNG::percent_chance(pct_chance_tile_vegetation))
           {
             TileType new_tt = veg[RNG::range(0, veg.size() - 1)];
             TilePtr new_tile = tg.generate(new_tt);

@@ -8,6 +8,11 @@ Long Term Boring And Probably Necessary:
 - Visual Studio: x64 build
 - Periodically upgrade: xerces-c, zlib, boost, google-test, SDL2, SDL2_mixer, SDL2_image
 
+- Initial 2.0 work:
+  - what about a theme for Cithriel? something weird and otherworldly
+  - SDL work
+  YARD:
+  - spell details on shift+letter
 
 Me:
 - Every release: new names, new settlement names, new shipwrecks, new 
@@ -16,14 +21,6 @@ Me:
 - ASSET RELEASE: sounds! tiles! assets! if asset zip updated, msg Larzid
 - git push --tags
 - Audio enhancements off for testing
-
-- the cavern vegetation code
-
-YARD:
-- spell details on shift+letter
-- what about a theme for Cithriel? something weird and otherworldly
-
-Me again:
 - More recipes as more spell effects are added!
 - regular stanza updates again! XII should be the brothers/rebels returning to
   farstead, XIII Tel's group.
