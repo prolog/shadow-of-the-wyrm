@@ -1,6 +1,8 @@
 Shadow of the Wyrm v2.0.0 "de Henestrosa"
 - Version started December 19, 2026.
 
+- More names.
+
 Shadow of the Wyrm v1.9.9 "de Cabezon"
 - Version started February 10, 2026. Version finalized December 19, 2026.
 
