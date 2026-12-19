@@ -1,6 +1,9 @@
 EVERY RELEASE:
 - push tags
 - update assets, sprites, music, release on website
+- upload/releases/announcements: Rogue Basin wiki, TotRL, itch, freegameart, 
+  bsky, mastodon, discord (+pin)
+- notify Larzid for arch
 
 Long Term Boring And Probably Necessary:
 - SDL 3
