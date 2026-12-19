@@ -464,3 +464,17 @@ v.p.o.:
 - injured followers aren't regaining HP/AP on world map
 - something at the bottom of dungeons?
 - me: individual orders to NPCs to equip items
+
+PaulBlay:
+1. Stand on a stairs tile.
+2. Drop a single stone block.
+3. Get told "You cannot build over a staircase."
+
+1. Stand next to a stairs tile.
+2. Drop a single stone block.
+3. Select the direction where the stairs are.
+4. Congratulations: You have destroyed the way up/down.
+
+So, basically, it is doing the "Can't build on staircase" check at the wrong point. It should check after you select where you want to build, not when you drop the block.
+
+The beggars who just want a loaf of bread refuse to take flower bread.
