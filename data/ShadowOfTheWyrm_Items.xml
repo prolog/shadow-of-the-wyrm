@@ -6241,7 +6241,7 @@
 			<Weapon id="_hide_whip">
 				<DescriptionSID>HIDE_WHIP_SID</DescriptionSID>
 				<UsageDescriptionSID>HIDE_WHIP_USAGE_SID</UsageDescriptionSID>
-				<CodexDescriptionSID>HIDE_WHIP_CODEX_SID</CodexDescriptionSID>
+				<CodexDescriptionSID>HIDE_CODEX_SID</CodexDescriptionSID>
 				<Value>20</Value>
 				<Weight>
 					<Pounds>6</Pounds>
@@ -8128,7 +8128,7 @@
 						<Value>1</Value>
 					</Property>
 				</Properties>
-				<Nutrition>150</Nutrition>
+				<Nutrition>600</Nutrition>
 				<FoodType>0</FoodType>
 			</Food>
 			<Food id="_mushroom_5">
@@ -8623,6 +8623,35 @@
 				</Properties>
 				<Nutrition>80</Nutrition>
 				<FoodType>0</FoodType>
+			</Food>
+			<Food id="_glacial_ice">
+				<DescriptionSID>GLACIAL_ICE_SID</DescriptionSID>
+				<UsageDescriptionSID>GLACIAL_ICE_USAGE_SID</UsageDescriptionSID>
+				<CodexDescriptionSID>GLACIAL_ICE_CODEX_SID</CodexDescriptionSID>
+				<Value>0</Value>
+				<Weight>
+					<Pounds>1</Pounds>
+				</Weight>
+				<WornLocation>-1</WornLocation>
+				<Material>19</Material>
+				<Symbol>
+					<Char>%</Char>
+					<Colour>15</Colour>
+					<Sprite>
+						<ID>it</ID>
+						<Row>2</Row>
+						<Col>3</Col>
+					</Sprite>
+				</Symbol>
+				<DangerLevel>-1</DangerLevel>
+				<Properties>
+					<Property>
+						<Name>brewing_ingredient_common</Name>
+						<Value>1</Value>
+					</Property>
+				</Properties>
+				<Nutrition>0</Nutrition>
+				<FoodType>4</FoodType>
 			</Food>
 			<Food id="_cherries">
 				<DescriptionSID>CHERRIES_SID</DescriptionSID>
@@ -12141,6 +12170,32 @@
 				<DangerLevel>3</DangerLevel>
 				<Effect>5</Effect>
 				<BeamType>1</BeamType>
+				<Range>1</Range>
+				<Colour>7</Colour>
+			</Wand>
+			<Wand id="detect_traps_wand">
+				<DescriptionSID>DETECT_TRAPS_WAND_SID</DescriptionSID>
+				<UnidentifiedDescriptionSID>UNID_DETECT_TRAPS_WAND_SID</UnidentifiedDescriptionSID>
+				<UsageDescriptionSID>DETECT_TRAPS_WAND_USAGE_SID</UsageDescriptionSID>
+				<UnidentifiedUsageDescriptionSID>UNID_DETECT_TRAPS_WAND_USAGE_SID</UnidentifiedUsageDescriptionSID>
+				<CodexDescriptionSID>DETECT_TRAPS_WAND_CODEX_SID</CodexDescriptionSID>
+				<Value>200</Value>
+				<Weight>
+					<Pounds>1</Pounds>
+				</Weight>
+				<Material>8</Material>
+				<Symbol>
+					<Char>\</Char>
+					<Colour>3</Colour>
+					<Sprite>
+						<ID>it</ID>
+						<Row>0</Row>
+						<Col>2</Col>
+					</Sprite>
+				</Symbol>
+				<DangerLevel>2</DangerLevel>
+				<Effect>22</Effect>
+				<BeamType>0</BeamType>
 				<Range>1</Range>
 				<Colour>7</Colour>
 			</Wand>

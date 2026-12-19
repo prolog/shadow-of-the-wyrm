@@ -7,7 +7,6 @@
 #include "Animation.hpp"
 #include "Colours.hpp"
 #include "Conversion.hpp"
-#include "DisplaySettings.hpp"
 #include "EquipmentTextKeys.hpp"
 #include "Game.hpp"
 #include "Log.hpp"
@@ -629,7 +628,17 @@ string CursesDisplay::get_prompt_value(const Screen& current_screen, const MenuW
 {
   WINDOW* screen_window = get_current_screen();
   Prompt* prompt = current_screen.get_prompt();
+  Colour prompt_colour = Colour::COLOUR_WHITE;
+  string prompt_col_s = Game::instance().get_settings_ref().get_setting(Setting::DISPLAY_PROMPT_TEXT_COLOUR);
+
+  if (!prompt_col_s.empty())
+  {
+    prompt_colour = static_cast<Colour>(String::to_int(prompt_col_s));
+  }
+
+  enable_colour(prompt_colour);
   prompt_processor.show_prompt(screen_window, prompt, current_row, current_col, TERMINAL_MAX_ROWS, TERMINAL_MAX_COLS);
+  disable_colour(prompt_colour);
 
   string result = prompt_processor.get_prompt(screen_window, wrapper, prompt);
   return result;
@@ -823,15 +832,22 @@ void CursesDisplay::display_text(const int row, const int col, const string& tex
 
 void CursesDisplay::display_header(const string& header_text, WINDOW* window, const int display_line)
 {
-  int white = static_cast<int>(Colour::COLOUR_WHITE);
-  enable_colour(white, window);
+  int header_colour = static_cast<int>(Colour::COLOUR_WHITE);
+  string hc_s = Game::instance().get_settings_ref().get_setting(Setting::DISPLAY_HEADER_TEXT_COLOUR);
+
+  if (!hc_s.empty())
+  {
+    header_colour = String::to_int(hc_s);
+  }
+
+  enable_colour(header_colour, window);
 
   string header = header_text;
   string full_header = TextMessages::get_full_header_text(header, get_max_cols());
 
   mvwprintw(window, display_line, 0, "%s", full_header.c_str());
 
-  disable_colour(white, window);
+  disable_colour(header_colour, window);
 }
 
 WINDOW* CursesDisplay::get_current_screen()

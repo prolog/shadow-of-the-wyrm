@@ -13,6 +13,7 @@
 #include "CreatureProperties.hpp"
 #include "CreatureUtils.hpp"
 #include "DecisionStrategyProperties.hpp"
+#include "DirectionLocationTextKeys.hpp"
 #include "DirectionUtils.hpp"
 #include "EngineConversion.hpp"
 #include "EffectFactory.hpp"
@@ -52,13 +53,13 @@
 #include "RNG.hpp"
 #include "SettlementGeneratorUtils.hpp"
 #include "ShopGenerator.hpp"
+#include "ShopUtils.hpp"
 #include "SkillManager.hpp"
 #include "SoundEffectID.hpp"
 #include "Spellbook.hpp"
 #include "SpellbookReadStrategy.hpp"
 #include "SpellcastingAction.hpp"
 #include "StatisticsMarker.hpp"
-#include "StatisticTextKeys.hpp"
 #include "StatusEffectFactory.hpp"
 #include "StringTable.hpp"
 #include "TextDisplayFormatter.hpp"
@@ -367,6 +368,7 @@ void ScriptEngine::register_api_functions()
   lua_register(L, "set_creature_additional_property", set_creature_additional_property);
   lua_register(L, "get_creature_additional_property", get_creature_additional_property);
   lua_register(L, "get_creature_additional_property_csv", get_creature_additional_property_csv);
+  lua_register(L, "has_creature_additional_property", has_creature_additional_property);
   lua_register(L, "is_creature_in_view_map", is_creature_in_view_map);
   lua_register(L, "redraw", redraw);
   lua_register(L, "get_race_ids", get_race_ids);
@@ -384,6 +386,7 @@ void ScriptEngine::register_api_functions()
   lua_register(L, "set_shop_shopkeeper_id", set_shop_shopkeeper_id);
   lua_register(L, "repop_shop", repop_shop);
   lua_register(L, "repop_shops", repop_shops);
+  lua_register(L, "get_max_unpaid_items_for_repop", get_max_unpaid_items_for_repop);
   lua_register(L, "get_num_unpaid_items", get_num_unpaid_items);
   lua_register(L, "get_unpaid_amount", get_unpaid_amount);
   lua_register(L, "set_items_paid", set_items_paid);
@@ -396,6 +399,7 @@ void ScriptEngine::register_api_functions()
   lua_register(L, "set_item_unpaid", set_item_unpaid);
   lua_register(L, "set_item_num_generated", set_item_num_generated);
   lua_register(L, "is_in_shop", is_in_shop);
+  lua_register(L, "get_shop_has_available_space", get_shop_has_available_space);
   lua_register(L, "is_item_unpaid", is_item_unpaid);
   lua_register(L, "load_map", load_map);
   lua_register(L, "has_artifact_in_inventory", has_artifact_in_inventory);
@@ -419,6 +423,7 @@ void ScriptEngine::register_api_functions()
   lua_register(L, "get_sid", get_sid);
   lua_register(L, "set_automove_coords", set_automove_coords);
   lua_register(L, "set_decision_strategy_property", set_decision_strategy_property);
+  lua_register(L, "get_decision_strategy_property", get_decision_strategy_property);
   lua_register(L, "set_event_script", set_event_script);
   lua_register(L, "get_random_hostile_creature_id", get_random_hostile_creature_id);
   lua_register(L, "generate_item", generate_item);
@@ -500,6 +505,16 @@ void ScriptEngine::register_api_functions()
   lua_register(L, "set_tile_unprotected_movement_is_death", set_tile_unprotected_movement_is_death);
   lua_register(L, "remove_ammo_at", remove_ammo_at);
   lua_register(L, "add_all_brewing_ingredients_to_player_tile", add_all_brewing_ingredients_to_player_tile);
+  lua_register(L, "get_nearby_shipwreck_details", get_nearby_shipwreck_details);
+  lua_register(L, "coord_is_end", coord_is_end);
+  lua_register(L, "reveal_shipwreck", reveal_shipwreck);
+  lua_register(L, "get_direction_location", get_direction_location);
+  lua_register(L, "get_num_creatures_killed", get_num_creatures_killed);
+  lua_register(L, "run_chat_script", run_chat_script);
+  lua_register(L, "get_race_id", get_race_id);
+  lua_register(L, "is_race_or_descendent", is_race_or_descendent);
+  lua_register(L, "get_deity_id", get_deity_id);
+  lua_register(L, "get_item_usage_description", get_item_usage_description);
 }
 
 // Lua API helper functions
@@ -4666,6 +4681,7 @@ int set_creature_at_fleeing(lua_State* ls)
         {
           // Set the fleeing flag and set HP arbitrarily low.
           creature->set_additional_property(CreatureProperties::CREATURE_PROPERTIES_COWARD, std::to_string(true));
+          creature->set_additional_property(CreatureProperties::CREATURE_PROPERTIES_PERMANENT_COWARD, std::to_string(true));
           creature->set_additional_property(CreatureProperties::CREATURE_PROPERTIES_FLEEING, std::to_string(true));
 
           // Ensure they're set hostile to the player
@@ -6579,6 +6595,31 @@ int get_creature_additional_property_csv(lua_State* ls)
   return num_strs;
 }
 
+int has_creature_additional_property(lua_State* ls)
+{
+  bool has_prop = false;
+
+  if (lua_gettop(ls) == 2 && lua_isstring(ls, 1) && lua_isstring(ls, 2))
+  {
+    string cr_id = lua_tostring(ls, 1);
+    string prop_name = lua_tostring(ls, 2);
+
+    CreaturePtr cr = get_creature(cr_id);
+
+    if (cr != nullptr)
+    {
+      has_prop = cr->has_additional_property(prop_name);
+    }
+  }
+  else
+  {
+    LuaUtils::log_and_raise(ls, "Incorrect arguments to has_creature_additional_property");
+  }
+
+  lua_pushboolean(ls, has_prop);
+  return 1;
+}
+
 int is_creature_in_view_map(lua_State* ls)
 {
   bool creature_in_map = false;
@@ -7169,6 +7210,26 @@ int repop_shops(lua_State* ls)
   return 1;
 }
 
+int get_max_unpaid_items_for_repop(lua_State* ls)
+{
+  int max_unpaid = 0;
+
+  if (lua_gettop(ls) == 4 && lua_isnumber(ls, 1) && lua_isnumber(ls, 2) && lua_isnumber(ls, 3) && lua_isnumber(ls, 4))
+  {
+    Coordinate start(lua_tointeger(ls, 1), lua_tointeger(ls, 2));
+    Coordinate end(lua_tointeger(ls, 3), lua_tointeger(ls, 4));
+
+    max_unpaid = ShopUtils::get_max_unpaid_items_for_repop(start, end);
+  }
+  else
+  {
+    LuaUtils::log_and_raise(ls, "Incorrect arguments to get_max_unpaid_items_for_repop");
+  }
+
+  lua_pushnumber(ls, max_unpaid);
+  return 1;
+}
+
 int get_num_unpaid_items(lua_State* ls)
 {
   int num_unpaid = 0;
@@ -7584,6 +7645,41 @@ int is_in_shop(lua_State* ls)
   }
 
   lua_pushboolean(ls, in_shop);
+  return 1;
+}
+
+int get_shop_has_available_space(lua_State* ls)
+{
+  bool has_space = false;
+
+  if (lua_gettop(ls) == 1 && lua_isstring(ls, 1))
+  {
+    string shopkeeper_id = lua_tostring(ls, 1);
+    Game& game = Game::instance();
+    MapPtr map = game.get_current_map();
+    
+    if (map != nullptr)
+    {
+      CreaturePtr sk = map->get_creature(shopkeeper_id);
+
+      if (sk != nullptr)
+      {
+        const auto& shops = map->get_shops_ref();
+        auto s_it = shops.find(ShopUtils::generate_shop_id_from_shopkeeper_name(sk->get_name()));
+
+        if (s_it != shops.end())
+        {
+          has_space = ShopUtils::has_space_for_wares(map, s_it->second);
+        }
+      }
+    }
+  }
+  else
+  {
+    LuaUtils::log_and_raise(ls, "Incorrect arguments to get_shop_has_available_space");
+  }
+
+  lua_pushboolean(ls, has_space);
   return 1;
 }
 
@@ -8470,6 +8566,36 @@ int set_decision_strategy_property(lua_State* ls)
   }
 
   return 0;
+}
+
+int get_decision_strategy_property(lua_State* ls)
+{
+  string prop_val;
+
+  if (lua_gettop(ls) == 2 && lua_isstring(ls, 1) && lua_isstring(ls, 2))
+  {
+    string creature_id = lua_tostring(ls, 1);
+    string property = lua_tostring(ls, 2);
+
+    CreaturePtr creature = get_creature(creature_id);
+
+    if (creature != nullptr)
+    {
+      DecisionStrategy* ds = creature->get_decision_strategy();
+
+      if (ds != nullptr)
+      {
+        prop_val = ds->get_property(property);
+      }
+    }
+  }
+  else
+  {
+    LuaUtils::log_and_raise(ls, "Incorrect arguments to get_decision_strategy_property");
+  }
+
+  lua_pushstring(ls, prop_val.c_str());
+  return 1;
 }
 
 int set_event_script(lua_State* ls)
@@ -10849,4 +10975,280 @@ int add_all_brewing_ingredients_to_player_tile(lua_State* ls)
   }
 
   return 0;
+}
+
+int get_nearby_shipwreck_details(lua_State* ls)
+{
+  int wr_y = -1;
+  int wr_x = -1;
+  string sw_text;
+  int min_lore = -1;
+
+  if (lua_gettop(ls) == 5 && lua_isnumber(ls, 1) && lua_isnumber(ls, 2) && lua_isnumber(ls, 3) && lua_isnumber(ls, 4) && lua_isboolean(ls, 5))
+  {
+    int start_y = lua_tointeger(ls, 1);
+    int start_x = lua_tointeger(ls, 2);
+    int end_y = lua_tointeger(ls, 3);
+    int end_x = lua_tointeger(ls, 4);
+    bool allow_revealed = lua_toboolean(ls, 5);
+
+    MapPtr map = Game::instance().get_map_registry_ref().get_map(MapID::MAP_ID_WORLD_MAP);
+
+    bool done = false;
+
+    if (map != nullptr)
+    {
+      Dimensions dim = map->size();
+      end_y = std::min<int>(end_y, dim.get_y() - 1);
+      end_x = std::min<int>(end_x, dim.get_x() - 1);
+
+      for (int y = std::max<int>(start_y, 0); y <= end_y; y++)
+      {
+        if (done)
+        {
+          break;
+        }
+
+        for (int x = std::max<int>(start_x, 0); x <= end_x; x++)
+        {
+          TilePtr tile = map->at(y, x);
+
+          if (tile != nullptr)
+          {
+            string min_lore_s = tile->get_additional_property(TileProperties::TILE_PROPERTY_UNDERWATER_MIN_LORE_REQUIRED);
+
+            if (!min_lore_s.empty() && String::to_int(min_lore_s) > 0)
+            {
+              bool revealed = String::to_bool(tile->get_additional_property(TileProperties::TILE_PROPERTY_REVEALED_SHIPWRECK));
+
+              if (!revealed || allow_revealed)
+              {
+                wr_y = y;
+                wr_x = x;
+                sw_text = tile->get_additional_property(TileProperties::TILE_PROPERTY_UNDERWATER_TREASURE_SOURCE);
+                min_lore = String::to_int(min_lore_s);
+
+                done = true;
+                break;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  else
+  {
+    LuaUtils::log_and_raise(ls, "Invalid arguments to get_nearby_shipwreck_details");
+  }
+
+  lua_pushinteger(ls, wr_y);
+  lua_pushinteger(ls, wr_x);
+  lua_pushstring(ls, sw_text.c_str());
+  lua_pushinteger(ls, min_lore);
+
+  return 4;
+}
+
+int coord_is_end(lua_State* ls)
+{
+  bool is_end = true;
+
+  if (lua_gettop(ls) == 2 && lua_isnumber(ls, 1) && lua_isnumber(ls, 2))
+  {
+    int y = lua_tointeger(ls, 1);
+    int x = lua_tointeger(ls, 2);
+
+    is_end = CoordUtils::is_end({ y, x });
+  }
+  else
+  {
+    LuaUtils::log_and_raise(ls, "Incorrect arguments to coord_is_end");
+  }
+
+  lua_pushboolean(ls, is_end);
+  return 1;
+}
+
+int reveal_shipwreck(lua_State* ls)
+{
+  if (lua_gettop(ls) == 2 && lua_isnumber(ls, 1) && lua_isnumber(ls, 2))
+  {
+    int sw_y = lua_tointeger(ls, 1);
+    int sw_x = lua_tointeger(ls, 2);
+    MapPtr map = Game::instance().get_map_registry_ref().get_map(MapID::MAP_ID_WORLD_MAP);
+
+    if (map != nullptr)
+    {
+      TilePtr sw_tile = map->at(sw_y, sw_x);
+
+      if (sw_tile != nullptr && sw_tile->has_additional_property(TileProperties::TILE_PROPERTY_UNDERWATER_MIN_LORE_REQUIRED))
+      {
+        sw_tile->set_additional_property(TileProperties::TILE_PROPERTY_REVEALED_SHIPWRECK, std::to_string(true));
+      }
+    }
+  }
+  else
+  {
+    LuaUtils::log_and_raise(ls, "Incorrect arguments to reveal_shipwreck");
+  }
+
+  return 0;
+}
+
+int get_direction_location(lua_State* ls)
+{
+  string dir_loc;
+
+  if (lua_gettop(ls) == 4 && lua_isnumber(ls, 1) && lua_isnumber(ls, 2) && lua_isnumber(ls, 3) && lua_isnumber(ls, 4))
+  {
+    int y1 = lua_tointeger(ls, 1);
+    int x1 = lua_tointeger(ls, 2);
+    int y2 = lua_tointeger(ls, 3);
+    int x2 = lua_tointeger(ls, 4);
+
+    Direction dir = CoordUtils::get_direction({ y1, x1 }, { y2, x2 });
+    dir_loc = StringTable::get(DirectionLocationTextKeys::get_direction_location_sid(dir));
+  }
+  else
+  {
+    LuaUtils::log_and_raise(ls, "Invalid arguments to get_direction_location");
+  }
+
+  lua_pushstring(ls, dir_loc.c_str());
+  return 1;
+}
+
+int get_num_creatures_killed(lua_State* ls)
+{
+  int num_kills = 0;
+
+  if (lua_gettop(ls) == 2 && lua_isstring(ls, 1) && lua_isstring(ls, 2))
+  {
+    string cr_id = lua_tostring(ls, 1);
+    string kill_base_id = lua_tostring(ls, 2);
+    CreaturePtr creature = get_creature(cr_id);
+
+    if (creature != nullptr)
+    {
+      num_kills = creature->get_mortuary_ref().get_num_creature_killed(kill_base_id);
+    }
+  }
+  else
+  {
+    LuaUtils::log_and_raise(ls, "Invalid arguments to get_num_creatures_killed");
+  }
+
+  lua_pushinteger(ls, num_kills);
+  return 1;
+}
+
+int run_chat_script(lua_State* ls)
+{
+  if (lua_gettop(ls) == 2 && lua_isstring(ls, 1) && lua_isstring(ls, 2))
+  {
+    string chat_script = lua_tostring(ls, 1);
+    string creature_id = lua_tostring(ls, 2);
+
+    ScriptEngine& se = Game::instance().get_script_engine_ref();
+    map<string, string> args = { {"speaking_creature_id", creature_id} };
+    se.execute(chat_script, args);
+  }
+  else
+  {
+    LuaUtils::log_and_raise(ls, "Invalid arguments to run_chat_script");
+  }
+
+  return 0;
+}
+
+int get_race_id(lua_State* ls)
+{
+  string race_id;
+
+  if (lua_gettop(ls) == 1 && lua_isstring(ls, 1))
+  {
+    string creature_id = lua_tostring(ls, 1);
+    CreaturePtr creature = get_creature(creature_id);
+
+    if (creature != nullptr)
+    {
+      race_id = creature->get_race_id();
+    }
+  }
+  else
+  {
+    LuaUtils::log_and_raise(ls, "Invalid arguments to get_race_id");
+  }
+
+  lua_pushstring(ls, race_id.c_str());
+  return 1;
+}
+
+int is_race_or_descendent(lua_State* ls)
+{
+  bool is_race = false;
+
+  if (lua_gettop(ls) == 2 && lua_isstring(ls, 1) && lua_isstring(ls, 2))
+  {
+    RaceManager rm;
+    string race_id = lua_tostring(ls, 1);
+    string is_race_id_this_race_or_desc = lua_tostring(ls, 2);
+
+    is_race = rm.is_race_or_descendent(race_id, is_race_id_this_race_or_desc);
+  }
+  else
+  {
+    LuaUtils::log_and_raise(ls, "Invalid arguments to is_race_or_descendent");
+  }
+
+  lua_pushboolean(ls, is_race);
+  return 1;
+}
+
+int get_deity_id(lua_State* ls)
+{
+  string deity_id;
+
+  if (lua_gettop(ls) == 1 && lua_isstring(ls, 1))
+  {
+    string creature_id = lua_tostring(ls, 1);
+    CreaturePtr creature = get_creature(creature_id);
+
+    if (creature != nullptr)
+    {
+      deity_id = creature->get_religion_ref().get_active_deity_id();
+    }
+  }
+  else
+  {
+    LuaUtils::log_and_raise(ls, "Invalid arguments to get_deity_id");
+  }
+
+  lua_pushstring(ls, deity_id.c_str());
+  return 1;
+}
+
+int get_item_usage_description(lua_State* ls)
+{
+  string item_desc;
+
+  if (lua_gettop(ls) == 1 && lua_isstring(ls, 1))
+  {
+    Game& game = Game::instance();
+    const ItemMap& items = game.get_items_ref();
+    auto i_it = items.find(lua_tostring(ls, 1));
+
+    if (i_it != items.end())
+    {
+      item_desc = StringTable::get(i_it->second->get_usage_description_sid());
+    }
+  }
+  else
+  {
+    LuaUtils::log_and_raise(ls, "Invalid arguments to get_item_usage_description");
+  }
+
+  lua_pushstring(ls, item_desc.c_str());
+  return 1;
 }

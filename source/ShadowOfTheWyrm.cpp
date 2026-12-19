@@ -7,11 +7,11 @@
 
 #include <stdio.h>
 #include <iostream>
+#include <filesystem>
 
 #include "UnhandledExceptions.hpp"
 
 #include <boost/archive/archive_exception.hpp>
-#include <boost/filesystem.hpp>
 #include <xercesc/util/PlatformUtils.hpp>
 
 #include "common.hpp"
@@ -22,7 +22,6 @@
 #include "CursesDisplay.hpp"
 #include "DisplayConstants.hpp"
 #include "DisplayFactory.hpp"
-#include "DisplaySettings.hpp"
 #include "Environment.hpp"
 #include "Game.hpp"
 #include "Log.hpp"
@@ -169,10 +168,10 @@ int main(int argc, char* argv[])
       if (display)
       {
         string display_asset_dir_setting_val = settings.get_setting(settings.get_setting(Setting::DISPLAY) + Setting::ASSET_DIR_SUFFIX);
-        boost::filesystem::path display_asset_dir = display_asset_dir_setting_val;
+        std::filesystem::path display_asset_dir = display_asset_dir_setting_val;
         bool play_game = true;
 
-        if (!display_asset_dir_setting_val.empty() && !boost::filesystem::exists(display_asset_dir))
+        if (!display_asset_dir_setting_val.empty() && !std::filesystem::exists(display_asset_dir))
         {
           msgs.push_back("Asset directory (" + display_asset_dir.string() + ") not found!");
           msgs.push_back("Download assets from the SotW website: https://www.shadowofthewyrm.org.");
@@ -263,13 +262,14 @@ void set_display_settings(DisplayPtr display, const Settings& settings)
 {
   if (display != nullptr)
   {
-    vector<string> setting_names = { DisplaySettings::DISPLAY_SETTING_COLOUR,
+    vector<string> setting_names = { Setting::DISPLAY_SETTING_COLOUR,
                                      Setting::DISPLAY_SPLASH_IMAGE,
                                      Setting::DISPLAY_FONT, 
                                      Setting::DISPLAY_TILE_SIZE, 
                                      Setting::DISPLAY_TILE_GLYPHS_PER_LINE, 
                                      Setting::DISPLAY_NUM_GLYPHS,
-                                     Setting::DISPLAY_SIMPLIFIED_SPLASH_SCREEN };
+                                     Setting::DISPLAY_SIMPLIFIED_SPLASH_SCREEN,
+                                     Setting::DISPLAY_SETTING_MONOCHROME_COLOUR};
 
     for (const string& s : setting_names)
     {

@@ -5,8 +5,10 @@
 #include "RaceManager.hpp"
 #include "ResistancesTranslator.hpp"
 #include "ResistanceTextKeys.hpp"
+#include "StatusAilmentTextKeys.hpp"
 #include "StringTable.hpp"
 #include "TextKeys.hpp"
+#include "TextMessages.hpp"
 
 using namespace std;
 

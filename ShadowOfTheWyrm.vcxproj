@@ -162,8 +162,9 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <MinimalRebuild>false</MinimalRebuild>
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
-      <LanguageStandard>stdcpp14</LanguageStandard>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <CombineFilesOnlyFromTheSameFolder>false</CombineFilesOnlyFromTheSameFolder>
+      <SDLCheck>true</SDLCheck>
     </ClCompile>
     <Link>
       <TargetMachine>MachineX86</TargetMachine>
@@ -226,7 +227,8 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <MinimalRebuild>false</MinimalRebuild>
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
-      <LanguageStandard>stdcpp14</LanguageStandard>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <SDLCheck>true</SDLCheck>
     </ClCompile>
     <Link>
       <TargetMachine>MachineX86</TargetMachine>
@@ -284,7 +286,8 @@
       <AdditionalIncludeDirectories>$(ProjectDir)\sound\include;$(ProjectDir)\engine\commands\skills\include;$(ProjectDir)\engine\commands\help\include;$(ProjectDir)\engine\decision_strategies\magic\include;$(ProjectDir)\engine\generators\rooms\include;$(ProjectDir)\engine\generators\fortresses\include;$(ProjectDir)\engine\generators\settlements\sector\include;$(ProjectDir)\engine\maps\tiles\features\include;$(ProjectDir)\engine\maps\tiles\include;$(SDL_DIR)\include;$(ZLIB_DIR)\zlib-1.3.1\include;$(ProjectDir)\engine\generators\crypts\include;$(ProjectDir)\engine\commands\screens\include;$(ProjectDir)\engine\XML\custom_maps\world\include;$(ProjectDir)\engine\XML\custom_maps\features\include;$(ProjectDir)\engine\creatures\include;$(ProjectDir)\engine\generators\tile_config\include;$(ProjectDir)\engine\actions\read\include;$(ProjectDir)\engine\commands\magic\include;$(ProjectDir)\engine\magic\include;$(ProjectDir)\engine\strings\include;$(ProjectDir)\world\magic\include;$(LUA_DEV)\include;$(ProjectDir)\engine\scripting\include;$(ProjectDir)\engine\maps\include;$(ProjectDir)\engine\XML\custom_maps\include;$(ProjectDir)\world\tiles\include;$(ProjectDir)\world\tiles\features\include;$(ProjectDir)\world\seasons\include;$(ProjectDir)\engine\commands\order\include;$(ProjectDir)\world\religion\include;$(ProjectDir)\world\materials\include;$(ProjectDir)\world\include;$(ProjectDir)\include;$(ProjectDir)\engine\XML\include;$(ProjectDir)\engine\translators\include;$(ProjectDir)\engine\time\include;$(ProjectDir)\engine\skills\include;$(ProjectDir)\engine\serialization\include;$(ProjectDir)\engine\screens\include;$(ProjectDir)\engine\items\include;$(ProjectDir)\engine\include;$(ProjectDir)\engine\generators\worship_sites\include;$(ProjectDir)\engine\generators\settlements\include;$(ProjectDir)\engine\generators\include;$(ProjectDir)\engine\generators\gardens\include;$(ProjectDir)\engine\field_of_view\include;$(ProjectDir)\engine\effects\include;$(ProjectDir)\engine\description\codex\include;$(ProjectDir)\engine\description\include;$(ProjectDir)\engine\decision_strategies\search\include;$(ProjectDir)\engine\decision_strategies\include;$(ProjectDir)\engine\decision_strategies\deity\include;$(ProjectDir)\engine\conversion\include;$(ProjectDir)\engine\commands\select_tile\include;$(ProjectDir)\engine\commands\inventory\include;$(ProjectDir)\engine\commands\include;$(ProjectDir)\engine\commands\equipment\include;$(ProjectDir)\engine\combat\include;$(ProjectDir)\engine\calculators\include;$(ProjectDir)\engine\actions\include;$(ProjectDir)\display\include;$(ProjectDir)\display\animation\include;$(ProjectDir)\controller\include;$(BOOST_DIR);$(XERCES_DIR)\xerces-c-3.3.0\src;$(CURSES_DIR)\pdcurses;$(GTEST_DIR)\gtest-1.16.0\googletest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <AdditionalOptions>/bigobj</AdditionalOptions>
-      <LanguageStandard>stdcpp14</LanguageStandard>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <SDLCheck>true</SDLCheck>
     </ClCompile>
     <Link>
       <TargetMachine>MachineX86</TargetMachine>
@@ -397,7 +400,8 @@ mkdir $(OutDir)logs
       <AdditionalIncludeDirectories>$(ProjectDir)\sound\include;$(ProjectDir)\engine\commands\skills\include;$(ProjectDir)\engine\commands\help\include;$(ProjectDir)\engine\decision_strategies\magic\include;$(ProjectDir)\engine\generators\rooms\include;$(ProjectDir)\engine\generators\fortresses\include;$(ProjectDir)\engine\generators\settlements\sector\include;$(ProjectDir)\engine\maps\tiles\features\include;$(ProjectDir)\engine\maps\tiles\include;$(SDL_DIR)\include;$(ZLIB_DIR)\zlib-1.3.1\include;$(ProjectDir)\engine\generators\crypts\include;$(ProjectDir)\engine\commands\screens\include;$(ProjectDir)\engine\XML\custom_maps\world\include;$(ProjectDir)\engine\XML\custom_maps\features\include;$(ProjectDir)\engine\creatures\include;$(ProjectDir)\engine\generators\tile_config\include;$(ProjectDir)\engine\actions\read\include;$(ProjectDir)\engine\commands\magic\include;$(ProjectDir)\engine\magic\include;$(ProjectDir)\engine\strings\include;$(ProjectDir)\world\magic\include;$(LUA_DEV)\include;$(ProjectDir)\engine\scripting\include;$(ProjectDir)\engine\maps\include;$(ProjectDir)\engine\XML\custom_maps\include;$(ProjectDir)\world\tiles\include;$(ProjectDir)\world\tiles\features\include;$(ProjectDir)\world\seasons\include;$(ProjectDir)\engine\commands\order\include;$(ProjectDir)\world\religion\include;$(ProjectDir)\world\materials\include;$(ProjectDir)\world\include;$(ProjectDir)\include;$(ProjectDir)\engine\XML\include;$(ProjectDir)\engine\translators\include;$(ProjectDir)\engine\time\include;$(ProjectDir)\engine\skills\include;$(ProjectDir)\engine\serialization\include;$(ProjectDir)\engine\screens\include;$(ProjectDir)\engine\items\include;$(ProjectDir)\engine\include;$(ProjectDir)\engine\generators\worship_sites\include;$(ProjectDir)\engine\generators\settlements\include;$(ProjectDir)\engine\generators\include;$(ProjectDir)\engine\generators\gardens\include;$(ProjectDir)\engine\field_of_view\include;$(ProjectDir)\engine\effects\include;$(ProjectDir)\engine\description\codex\include;$(ProjectDir)\engine\description\include;$(ProjectDir)\engine\decision_strategies\search\include;$(ProjectDir)\engine\decision_strategies\include;$(ProjectDir)\engine\decision_strategies\deity\include;$(ProjectDir)\engine\conversion\include;$(ProjectDir)\engine\commands\select_tile\include;$(ProjectDir)\engine\commands\inventory\include;$(ProjectDir)\engine\commands\include;$(ProjectDir)\engine\commands\equipment\include;$(ProjectDir)\engine\combat\include;$(ProjectDir)\engine\calculators\include;$(ProjectDir)\engine\actions\include;$(ProjectDir)\display\include;$(ProjectDir)\display\animation\include;$(ProjectDir)\controller\include;$(BOOST_DIR);$(XERCES_DIR)\xerces-c-3.3.0\src;$(CURSES_DIR)\pdcurses;$(GTEST_DIR)\gtest-1.16.0\googletest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <AdditionalOptions>/bigobj</AdditionalOptions>
-      <LanguageStandard>stdcpp14</LanguageStandard>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <SDLCheck>true</SDLCheck>
     </ClCompile>
     <Link>
       <TargetMachine>MachineX86</TargetMachine>
@@ -515,7 +519,6 @@ mkdir $(OutDir)logs
     <ClInclude Include="display\include\DisplayItemType.hpp" />
     <ClInclude Include="display\include\DisplayMap.hpp" />
     <ClInclude Include="display\include\DisplayProperties.hpp" />
-    <ClInclude Include="display\include\DisplaySettings.hpp" />
     <ClInclude Include="display\include\DisplayStatistics.hpp" />
     <ClInclude Include="display\include\DisplayTile.hpp" />
     <ClInclude Include="display\include\CursesConstants.hpp" />
@@ -1010,6 +1013,8 @@ mkdir $(OutDir)logs
     <ClInclude Include="engine\generators\include\GraveyardGenerator.hpp" />
     <ClInclude Include="engine\generators\include\GraveyardGeneratorFactory.hpp" />
     <ClInclude Include="engine\generators\include\HillsGenerator.hpp" />
+    <ClInclude Include="engine\generators\include\IcebergGenerator.hpp" />
+    <ClInclude Include="engine\generators\include\IceFieldGenerator.hpp" />
     <ClInclude Include="engine\generators\include\IPillarGenerator.hpp" />
     <ClInclude Include="engine\generators\include\MapCreatureGenerator.hpp" />
     <ClInclude Include="engine\generators\include\MapItemGenerator.hpp" />
@@ -1162,6 +1167,7 @@ mkdir $(OutDir)logs
     <ClInclude Include="engine\include\Setting.hpp" />
     <ClInclude Include="engine\include\SettingKeybindings.hpp" />
     <ClInclude Include="engine\include\Settings.hpp" />
+    <ClInclude Include="engine\include\CharacterSelection.hpp" />
     <ClInclude Include="engine\include\ShadowOfTheWyrmEngine.hpp" />
     <ClInclude Include="engine\include\ShimmerColours.hpp" />
     <ClInclude Include="engine\items\include\ArtifactItemFilter.hpp" />
@@ -1218,6 +1224,7 @@ mkdir $(OutDir)logs
     <ClInclude Include="engine\maps\include\MapTypeQueries.hpp" />
     <ClInclude Include="engine\maps\include\MapTypeQueryFactory.hpp" />
     <ClInclude Include="engine\maps\include\MapUtils.hpp" />
+    <ClInclude Include="engine\maps\include\ShopUtils.hpp" />
     <ClInclude Include="engine\maps\include\TileUtils.hpp" />
     <ClInclude Include="engine\maps\tiles\features\include\AltarManipulator.hpp" />
     <ClInclude Include="engine\maps\tiles\features\include\BarrelManipulator.hpp" />
@@ -1662,6 +1669,7 @@ mkdir $(OutDir)logs
     <ClInclude Include="world\materials\include\Steel.hpp" />
     <ClInclude Include="world\materials\include\Stone.hpp" />
     <ClInclude Include="world\materials\include\UnknownMaterial.hpp" />
+    <ClInclude Include="world\materials\include\Water.hpp" />
     <ClInclude Include="world\materials\include\Wood.hpp" />
     <ClInclude Include="world\religion\include\ChampionTypes.hpp" />
     <ClInclude Include="world\religion\include\CreatureActions.hpp" />
@@ -1714,6 +1722,9 @@ mkdir $(OutDir)logs
     <ClInclude Include="world\tiles\include\GraveTile.hpp" />
     <ClInclude Include="world\tiles\include\GraveyardTile.hpp" />
     <ClInclude Include="world\tiles\include\HillsTile.hpp" />
+    <ClInclude Include="world\tiles\include\IcebergTile.hpp" />
+    <ClInclude Include="world\tiles\include\IceFieldTile.hpp" />
+    <ClInclude Include="world\tiles\include\IceTile.hpp" />
     <ClInclude Include="world\tiles\include\KeepTile.hpp" />
     <ClInclude Include="world\tiles\include\LibraryTile.hpp" />
     <ClInclude Include="world\tiles\include\MagicalTreeTile.hpp" />
@@ -2819,6 +2830,8 @@ mkdir $(OutDir)logs
     <ClCompile Include="engine\generators\source\CoastlineGenerator.cpp" />
     <ClCompile Include="engine\generators\source\CrossShrineGenerator.cpp" />
     <ClCompile Include="engine\generators\source\FloatingTowerGenerator.cpp" />
+    <ClCompile Include="engine\generators\source\IcebergGenerator.cpp" />
+    <ClCompile Include="engine\generators\source\IceFieldGenerator.cpp" />
     <ClCompile Include="engine\generators\source\MapItemGenerator.cpp" />
     <ClCompile Include="engine\generators\source\NPCBackgroundGenerator.cpp" />
     <ClCompile Include="engine\generators\source\RectangularShrineGenerator.cpp" />
@@ -2901,6 +2914,13 @@ mkdir $(OutDir)logs
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release - Curses Only|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release - Curses Only|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="engine\maps\source\ShopUtils.cpp" />
+    <ClCompile Include="engine\maps\source\unit_tests\ShopUtils_test.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release - Curses Only|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='MapTester|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="engine\maps\tiles\features\source\CauldronManipulator.cpp" />
     <ClCompile Include="engine\maps\tiles\features\source\FeatureManipulator.cpp" />
@@ -3003,6 +3023,7 @@ mkdir $(OutDir)logs
     <ClCompile Include="engine\source\DeityUtils.cpp" />
     <ClCompile Include="engine\source\LogFiles.cpp" />
     <ClCompile Include="engine\source\Setting.cpp" />
+    <ClCompile Include="engine\source\CharacterSelection.cpp" />
     <ClCompile Include="engine\source\ShadowOfTheWyrmEngine.cpp" />
     <ClCompile Include="engine\source\ShimmerColours.cpp" />
     <ClCompile Include="engine\source\unit_tests\AmbientSound_test.cpp">
@@ -3213,7 +3234,6 @@ mkdir $(OutDir)logs
     <ClCompile Include="display\source\DisplayItem.cpp" />
     <ClCompile Include="display\source\DisplayItemType.cpp" />
     <ClCompile Include="display\source\DisplayMap.cpp" />
-    <ClCompile Include="display\source\DisplaySettings.cpp" />
     <ClCompile Include="display\source\DisplayStatistics.cpp" />
     <ClCompile Include="display\source\DisplayTile.cpp" />
     <ClCompile Include="display\source\CursesDisplay.cpp" />
@@ -5255,6 +5275,12 @@ mkdir $(OutDir)logs
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="world\materials\source\unit_tests\Water_test.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release - Curses Only|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='MapTester|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="world\materials\source\unit_tests\Wood_test.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
@@ -5266,6 +5292,7 @@ mkdir $(OutDir)logs
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="world\materials\source\UnknownMaterial.cpp" />
+    <ClCompile Include="world\materials\source\Water.cpp" />
     <ClCompile Include="world\materials\source\Wood.cpp" />
     <ClCompile Include="world\religion\source\CreatureActions.cpp" />
     <ClCompile Include="world\religion\source\Deity.cpp" />
@@ -6474,6 +6501,9 @@ mkdir $(OutDir)logs
     <ClCompile Include="world\tiles\source\GraveTile.cpp" />
     <ClCompile Include="world\tiles\source\GraveyardTile.cpp" />
     <ClCompile Include="world\tiles\source\HillsTile.cpp" />
+    <ClCompile Include="world\tiles\source\IcebergTile.cpp" />
+    <ClCompile Include="world\tiles\source\IceFieldTile.cpp" />
+    <ClCompile Include="world\tiles\source\IceTile.cpp" />
     <ClCompile Include="world\tiles\source\KeepTile.cpp" />
     <ClCompile Include="world\tiles\source\LibraryTile.cpp" />
     <ClCompile Include="world\tiles\source\MagicalTreeTile.cpp" />
@@ -6764,6 +6794,24 @@ mkdir $(OutDir)logs
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release - Curses Only|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release - Curses Only|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="world\tiles\source\unit_tests\IcebergTile_test.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release - Curses Only|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='MapTester|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="world\tiles\source\unit_tests\IceFieldTile_test.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release - Curses Only|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='MapTester|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="world\tiles\source\unit_tests\IceTile_test.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release - Curses Only|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='MapTester|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="world\tiles\source\unit_tests\KeepTile_test.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>

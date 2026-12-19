@@ -230,7 +230,7 @@ ActionCostValue MovementAction::move_within_map(CreaturePtr creature, MapPtr map
               confirm_ranged_melee_attack(creature, attack_at_range.second->get_creature())))
     {
       CombatManager cm;
-      movement_acv = cm.attack(creature, attack_at_range.second->get_creature(), AttackType::ATTACK_TYPE_MELEE_PRIMARY);
+      movement_acv = cm.attack(creature, attack_at_range.second->get_creature(), AttackType::ATTACK_TYPE_MELEE_PRIMARY).first;
     }
     // Only try to handle a blocking terrain feature if the creature is corporeal.
     // Spirits don't care about closed doors, etc!
@@ -451,7 +451,7 @@ ActionCostValue MovementAction::handle_movement_into_occupied_tile(CreaturePtr c
 
       // Call the directional attack function so that if the creature is
       // dual wielding weapons, both attacks are properly considered.
-      movement_acv = cm.attack(creature, d);
+      movement_acv = cm.attack(creature, d).first;
     }
   }
 
@@ -620,8 +620,15 @@ ActionCostValue MovementAction::do_generate_and_move_to_new_map(CreaturePtr crea
   // they can be properly re-applied to the map, potentially.
   TileUtils::copy_exit_properties_to_tile(tile);
 
-  GeneratorPtr generator = TerrainGeneratorFactory::create_generator(tile, map, map->get_map_id(), tile_type, tile_subtype, emt);
+  Coordinate creature_coords = CoordUtils::end();
+  
+  if (creature != nullptr)
+  {
+    creature_coords = map->get_location(creature->get_id());
+  } 
 
+  GeneratorPtr generator = TerrainGeneratorFactory::create_generator(creature_coords, tile, map, map->get_map_id(), tile_type, tile_subtype, emt);
+  
   // Ensure that the overworld map ID is always available to the generator!
   map->get_map_type() == MapType::MAP_TYPE_WORLD ? generator->set_additional_property(TileProperties::TILE_PROPERTY_ORIGINAL_MAP_ID, map->get_map_id())
     : generator->set_additional_property(TileProperties::TILE_PROPERTY_ORIGINAL_MAP_ID, tile->get_additional_property(TileProperties::TILE_PROPERTY_ORIGINAL_MAP_ID));
@@ -698,6 +705,7 @@ ActionCostValue MovementAction::do_generate_and_move_to_new_map(CreaturePtr crea
         generator->set_additional_property(MapProperties::MAP_PROPERTIES_PERMANENCE, perm_it->second);
       }
 
+      generator->set_additional_property(MapProperties::MAP_PROPERTIES_WORLD_ID, map->get_world_id());
       generator->set_additional_property(MapProperties::MAP_PROPERTIES_DANGER_LEVEL_OVERRIDE, tile->get_additional_property(MapProperties::MAP_PROPERTIES_DANGER_LEVEL_OVERRIDE));
       generator->set_additional_property(MapProperties::MAP_PROPERTIES_PCT_CHANCE_FORAGABLES, to_string(pct_chance_foragables));
       generator->set_additional_property(MapProperties::MAP_PROPERTIES_PCT_CHANCE_HERBS, to_string(pct_chance_herbs));
@@ -745,7 +753,6 @@ ActionCostValue MovementAction::do_generate_and_move_to_new_map(CreaturePtr crea
           // reference it, the map can be retrieved.
           game.get_map_registry_ref().set_map(new_map->get_map_id(), new_map);
 
-          // JCD FIXME: Future events should be ms.execute_create, execute_something_else, etc.
           ms.execute(se, sd.get_script(), new_map);
         }
       }

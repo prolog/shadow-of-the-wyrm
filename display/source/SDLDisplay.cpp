@@ -856,7 +856,19 @@ string SDLDisplay::get_prompt_value(const Screen& screen, const MenuWrapper& men
 
     SDLRender text_renderer(sdld);
     Prompt* prompt = screen.get_prompt();
+
+    Colour prompt_colour = Colour::COLOUR_WHITE;
+    string prompt_col_s = Game::instance().get_settings_ref().get_setting(Setting::DISPLAY_PROMPT_TEXT_COLOUR);
+
+    if (!prompt_col_s.empty())
+    {
+      prompt_colour = static_cast<Colour>(String::to_int(prompt_col_s));
+    }
+
+    enable_colour(prompt_colour);
     prompt_processor.show_prompt(sdld, cursor_loc, text_renderer, renderer, spritesheets[TEXT_ID], current_screen, prompt, row, col, get_max_rows(), get_max_cols());
+    disable_colour(prompt_colour);
+
     refresh_current_window();
 
     prompt_val = prompt_processor.get_prompt(sdld, cursor_loc, text_renderer, renderer, spritesheets[TEXT_ID], current_screen, menu_wrapper, prompt);
@@ -870,9 +882,18 @@ void SDLDisplay::display_header(const string& header_text, const int row)
   if (!screens.empty() && !screen_cursors.empty())
   {
     SDLRender render(sdld);
+    Colour header_colour = Colour::COLOUR_WHITE;
+    string hc_s = Game::instance().get_settings_ref().get_setting(Setting::DISPLAY_HEADER_TEXT_COLOUR);
 
+    if (!hc_s.empty())
+    {
+      header_colour = static_cast<Colour>(String::to_int(hc_s));
+    }
+
+    enable_colour(header_colour);
     string full_header = TextMessages::get_full_header_text(header_text, sdld.get_screen_cols());
     render.render_text(screen_cursors.back(), renderer, spritesheets[TEXT_ID], screens.back(), row, 0, full_header, sdld.get_fg_colour(), sdld.get_bg_colour());
+    disable_colour(header_colour);
   }
 }
 

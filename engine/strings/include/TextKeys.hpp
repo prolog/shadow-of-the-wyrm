@@ -50,6 +50,7 @@ class TextKeys
     static const std::string NPC_TURNS_TO_FIGHT_MESSAGE;
     static const std::string SEX;
     static const std::string SELECT_SEX;
+    static const std::string SEX_INFO_DESC;
     static const std::string SEX_MALE;
     static const std::string SEX_MALE_ABRV;
     static const std::string SEX_FEMALE;
@@ -60,8 +61,10 @@ class TextKeys
     static const std::string AGE;
     static const std::string SELECT_HAIR_COLOUR;
     static const std::string HAIR_COLOUR;
+    static const std::string HAIR_INFO_DESC;
     static const std::string SELECT_EYE_COLOUR;
     static const std::string EYE_COLOUR;
+    static const std::string EYE_INFO_DESC;
     static const std::string RACE;
     static const std::string RACES;
     static const std::string SELECT_RACE;

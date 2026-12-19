@@ -3,10 +3,16 @@ EVERY RELEASE:
 - update assets, sprites, music, release on website
 
 Long Term Boring And Probably Necessary:
-- SDL3
+- SDL 3
 - Lua 5.1 still ok?
 - Visual Studio: x64 build
 - Periodically upgrade: xerces-c, zlib, boost, google-test, SDL2, SDL2_mixer, SDL2_image
+
+- Initial 2.0 work:
+  - what about a theme for Cithriel? something weird and otherworldly
+  - SDL work
+  YARD:
+  - spell details on shift+letter
 
 Me:
 - Every release: new names, new settlement names, new shipwrecks, new 
@@ -15,19 +21,6 @@ Me:
 - ASSET RELEASE: sounds! tiles! assets! if asset zip updated, msg Larzid
 - git push --tags
 - Audio enhancements off for testing
-- re-orchestrate climactic section of Carcassia? Thicken it a bit? (+ update
-  YT after)
-- weaving, tanning, bowyer, fletcher, should all have a chance to improve the
-  item status based on the specific skill + crafting.
-- hook up bowyer/fletcher to calc to improve status, then do the other skills
-- signs outside of workshop-designated buildings in towns
-- fletchery/bowyer status - when unc, skill% chance to turn blessed.
-- Use this for fletchery, bowyer, etc, to improve item & quantity
-- Dropping unstable items should have a chance to blind those around you
-- Throwing unstable items should have a chance to blind the target and those
-  around it
-- for steel items: coal + iron? recipes tied to skills?
-- what about a theme for Cithriel? something weird and otherworldly
 - More recipes as more spell effects are added!
 - regular stanza updates again! XII should be the brothers/rebels returning to
   farstead, XIII Tel's group.
@@ -39,19 +32,23 @@ Me:
 - Hidden PCs are never found via bumping (Josh Engdahl)
 - ways in which blessed item status can be tied into benefits
 - Sofistico: went up on telari and game crashed
+- Time to finally implement jumping
+- sea generator: chance for islands:
+  - desert island with spring
+  - rocky island
+  - shallow water/shoals
+  - etc
+  - pct chance island should be tied to how far the sea tile is from land
 - sometimes: mushroom generation in dungeons (rare), caverns (more frequent)
 - open pit mine (pick axes or mattocks, gold, stone, magici...). may or may not
   be abandoned.
 - generic miner npc
 - YARD: let NPCs pray in desperation as well
-- picking up an item - prompt (with swyrm option) re whether to equip it?
 - mountaineering/lore: chance to find magici shards (+ mark tile) and also to
   generate a down staircase that leads to passageways that lead to a cavern
-- issue with too many save files, but there's only one? -1
 - mushrooms with randomized effects, descs like wildflowers. eat scripts?
 - Desert/Forest/etc Lore (+ dungeoneering?): to-hit, damage, speed bonuses on 
   that terrain
-- creature-specific turn-to-fight/rage values
 - Uniques and fleeing?
 - what other creatures can be templated now?
 - Make keeps more interesting?
@@ -61,39 +58,17 @@ Me:
   - Shrink the shop a bit
   - Allow setting the shopkeeper name and setting the item types
 - The Ybari/Asturias?
-- can use warp in telari ocean
 - Elinor and Varra
-- in villages: retired cartographers?
 - small chance to generate good items underwater
-- need to test springs/ivory gen
 - Flying shop in Carcassia A2A
 - need to be able to move around sky above Carcassia (make sure NW, NE, SW,
   SE all work as expected)
 - Need to check all the exits for the sky
-- What kinds of creatures/quests/features should be up in the air?
-- sea generator: chance for islands:
-  - desert island with spring
-  - rocky island
-  - shallow water/shoals
-  - etc
-- in do_generate... can that linkage function be hidden behind a check for
-  either world map or interior tile? test!
-- update xsd, update xml, add and test linkages for all direction 10/11
-  custom maps
-- std::filesystem requires C++20 for converting last_write times
-- When map exit up is defined, should still check zlevels/etc
 - Keep a vector<pair<Direction, TileType>> for stairs on the map for fast
 - lookup
-- Zaeda tower:
-  - go up via flying
-  - enter tower
-  - go down stairs
-  - wrong place
 - make level no-dig
 - test exit messages
 - set air map type for various custom maps
-- ensure multi floor custom maps line up properly, link them as expected
-- JovanM: items blocking gate...
 - items: drop through!
 - test all kinds of exits:
   - world to custom
@@ -103,10 +78,6 @@ Me:
   - down/up custom
   - down/up others like cathedral
 - controller support - this could also allow menu support for newer players
-- ascension/descension should take you to the right place on the map
-- anything not sea on the upper map should be rock
-- map should be undiggable
-- a few ivory in springs - wishing wells :)
 - all other seas should have a message about the bottom being too deep to
   reach (unless you have WB?)
 - fields north of carcassia: new generator type? finally use wheat?
@@ -155,7 +126,6 @@ Me:
 - Look at Earthsea names?
 - Ensure stunned works properly for NPCs
 - Weaponmasteries in guidebook
-- after Godslayer, divine spells gone/Divine skill 0
 - Homesteads in fields
 - Use MapUtils::get_unblocked_door_dirs elsewhere
 - More dungeon item features:
@@ -362,9 +332,6 @@ aotdev
 happylisk:
 - more diverse artifact effects (HP/AP regen, stat bonuses, etc)
 
-naughtyusername: 
-- Skill descriptions on shift+letter or something
-
 Timo:
 - Can kill off guards one by one, emperor doesn't care.
 
@@ -412,9 +379,6 @@ mission opossumable:
 - alternate tiles e.g. different grass tiles
 - seconded ^^ (Valduk)
 
-YARD:
-- spell details on shift+letter
-
 IceBox: 
 - can the confirm setting be allowed to change on load?
 
@@ -422,7 +386,6 @@ Josh Engdahl
 - Rebindable paging keys
 - User macros
 - hints from in-game characters on instrument effectiveness vs race
-- it would be really dumb and cute if the horn level up message 
 - Add info on the weapon synopsis to the manual
 - max fire res on fire spirits, etc
 - support for "extending" good status effects via drinking multiple potions,
@@ -435,7 +398,6 @@ Josh Engdahl
 - make undead hostile to e.g. all humanoids who don't worship shiver/urgoth/
   sceadugenga.
 - nearby guards/priests should get angry when altars are desecrated
-- Rocky earth generator 1n Carcassia
 - Freeze not always working when hostile creatures in view or creatures 
   hostile to leader in view?
 - los code: .@..   can't see
@@ -466,8 +428,6 @@ Kenny:
 
 iakul:
 - spells for the nine
-- Consuming the corpse of the same race aggros the entire map, regardless of 
-  whether they are in LOS, or whether they are your followers.
 - Attacking a friendly doesn't provoke aggro from nearby friendlies. The 
   friendly that's attacked does get aggro-ed, and guards nearby will attack 
   this former friendly for their act of self-defense while ignoring you.
@@ -477,34 +437,7 @@ iakul:
 
 JovanM:
 - create inkpots
-- paper making from anything made of wood
 - long shops eg in Carcassia allow free thievery
-
-Sabrecam: 
-- pay guards for peace
-- should be able to see full statuses in full description
-
-Azathoth:
-The pager used for texts could also be improved by:
-- enabling one line shifts with up/down (8/2) keys;
-- implementing less-like search:
-  - / starts search mode
-  - characters and BACKSPACE edit the search string
-  - ESC exits search mode
-  - ENTER exits it and updates the search string
-  - in normal mode, if the search string is not empty, n moves to the next match and N moves to the previous one
-  - in status line, the number of matches and the current match are displayed like this: [3/17]
-
-Similar search for inventory (filtering the items and without n/N) would also be helpful when you're looking for a particular item
-
-Marcin Puc:
-- asset, data dir
-- "For context how configuring the dirs could work: either swyrm.ini gets a 
-   field for pointing to the root game directory, 
-   like /usr/share/shadow-of-the-wyrm/ that holds all dirs like assets, data 
-   etc, or reads it from an env variable e.g. SOTW_ROOT_DIR and then distros 
-   provide a wrapper script that sets it before running the game"
-- switch to cmake? for automatic install
 
 Xvordan:
 - in-map waypoint system
@@ -515,26 +448,16 @@ Stevie-3:
 davethehun: 
 - witchling house might not be generated?
 
-EruditeFigglebottom:
-- customizable letterbox border colour
-
 RelicWraith:
 - Suggestion: Praying during a deity's specific holy day grants the player a gift, once per holy day. Could be just flavor items rather than anything that gives significant power (eg. a themed companion or food item). Even low piety worshipers get gifts, if not just junk...
 
-Paul Raymond-Robichaud:
-- Increase HP/AP regen modifiers as you level
-- be able to exit game to main screen
-- shift+letter for race, class, religion help on start
-- special events/festivities on certain days? (feasts, etc)
-
-Lustrecia:
-- It would be nice if merchant's dialogue hinted on the restock somehow, maybe something along the lines of "I'm getting new wares delivered in a couple of weeks, come back again!".
-
-marwff:
-- Way into Telari without talking
-
-hemsio:
-- dwarf thief with crowbar in offhand doing more damage than in main?
-
 9Skrip:
 - PortsMaster linux handheld support
+
+Paul Raymond-Robichaud:
+- special events/festivities on certain days? (feasts, etc)
+
+v.p.o.:
+- injured followers aren't regaining HP/AP on world map
+- something at the bottom of dungeons?
+- me: individual orders to NPCs to equip items

@@ -83,17 +83,20 @@ bool NPCDecisionStrategy::get_move_to_dangerous_tile(MapPtr map, CreaturePtr cre
 
       // Even tough creatures will avoid blackwater traps due to the instakill
       // potential.
-      if (trap != nullptr && trap->get_damage().get_damage_type() != DamageType::DAMAGE_TYPE_SHADOW)
+      if (trap != nullptr)
       {
-        // If it's not a shadow trap, creatures will move past traps when
-        // they believe they can soak it and still have lots of HP left.
-        Statistic hp_copy = creature->get_hit_points();
-        int max_dmg = trap->get_damage().max();
-        hp_copy.set_current(hp_copy.get_current() - max_dmg);
-
-        if (hp_copy.get_percent() > 50)
+        if (trap->get_damage().get_damage_type() != DamageType::DAMAGE_TYPE_SHADOW)
         {
-          do_move = true;
+          // If it's not a shadow trap, creatures will move past traps when
+          // they believe they can soak it.
+          Statistic hp_copy = creature->get_hit_points();
+          int max_dmg = trap->get_damage().max();
+          hp_copy.set_current(hp_copy.get_current() - max_dmg);
+
+          if (hp_copy.get_current() > 0)
+          {
+            do_move = true;
+          }
         }
       }
     }
@@ -150,6 +153,7 @@ void NPCDecisionStrategy::update_threats_if_shopkeeper(MapPtr fov_map)
         if (!MapUtils::is_in_shop_or_adjacent(current_map, creature_coord).first)
         {
           threat_ratings.add_threat(creature->get_id(), ThreatConstants::INITIAL_THREAT_RATING);
+          set_property(CreatureProperties::CREATURE_PROPERTIES_ROBBED, std::to_string(true));
 
           IMessageManager& manager = MMF::instance();
           manager.add_new_message(StringTable::get(ActionTextKeys::ACTION_ENRAGED_SHOPKEEPER));
@@ -606,9 +610,10 @@ CommandPtr NPCDecisionStrategy::get_ranged_attack_decision(const string& this_cr
     if (this_tile != nullptr)
     {
       CreaturePtr this_cr = this_tile->get_creature();
+      int pct_chance_consider_ranged = PERCENT_CHANCE_CONSIDER_RANGED_COMBAT;
 
       RangedCombatApplicabilityChecker rcac;
-      if (rcac.can_creature_do_ranged_combat(this_cr).first && RNG::percent_chance(PERCENT_CHANCE_CONSIDER_RANGED_COMBAT))
+      if (rcac.can_creature_do_ranged_combat(this_cr).first)
       {
         // Get any hives in the FOV to see if we want to, eg, throw a rock.
         set<ClassIdentifier> to_disturb_features = { ClassIdentifier::CLASS_ID_HIVE };
@@ -623,9 +628,18 @@ CommandPtr NPCDecisionStrategy::get_ranged_attack_decision(const string& this_cr
           {
             string threatening_creature_id = td_pair.first;
             Coordinate threat_c = view_map->get_location(threatening_creature_id);
+            TilePtr threat_tile = view_map->at(threat_c);
+
+            // If the creature's on a dangerous feature (eg, a trap), creatures will
+            // always fire so that a miss might trigger the trap.
+            if (threat_tile->has_feature() && threat_tile->get_feature()->get_is_dangerous())
+            {
+              pct_chance_consider_ranged = 100;
+            }
 
             if (RangedCombatUtils::is_coord_in_range(threat_c, view_map) && 
-                RangedCombatUtils::is_coordinate_obstacle_free(this_cr, c_this, threat_c, view_map))
+                RangedCombatUtils::is_coordinate_obstacle_free(this_cr, c_this, threat_c, view_map) &&
+                RNG::percent_chance(pct_chance_consider_ranged))
             {
               string rc_selected_id = threatening_creature_id;
               Coordinate rc_selected_coord = threat_c;
@@ -895,7 +909,11 @@ CommandPtr NPCDecisionStrategy::get_flee_decision(const string& this_creature_id
   {
     // Is the creature cowardly?
     string coward_p = creature->get_additional_property(CreatureProperties::CREATURE_PROPERTIES_COWARD);
-    if (!coward_p.empty() && String::to_bool(coward_p))
+
+    // Is the creature a sentinel (don't flee if so)
+    bool sentinel = String::to_bool(get_property(DecisionStrategyProperties::DECISION_STRATEGY_SENTINEL));
+
+    if (!sentinel && !coward_p.empty() && String::to_bool(coward_p))
     {
       // Is it time to get out?
       if (should_flee(creature, view_map))

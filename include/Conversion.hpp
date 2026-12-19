@@ -1,4 +1,5 @@
 #pragma once
+#include <chrono>
 #include <map>
 #include <set>
 #include <sstream>
@@ -6,7 +7,6 @@
 #include <vector>
 #include "common.hpp"
 #include "Colours.hpp"
-#include "EquipmentTypes.hpp"
 
 // Forward declarations
 namespace boost
@@ -19,13 +19,26 @@ namespace boost
 
 class Convert
 {
-  protected:
-    friend class String;
-    friend class Integer;
-    friend class Char;
+  public:
+    template <class T> static T from_string(const std::string& str)
+    {
+      T converted_string;
+      std::istringstream buffer(str);
+      buffer >> converted_string;
+      return converted_string;
+    }
 
+    template <typename T> static std::time_t to_time_t(T tp)
+    {
+      using namespace std::chrono;
+
+      auto new_time_t = time_point_cast<system_clock::duration>(tp - T::clock::now() + system_clock::now());
+      return system_clock::to_time_t(new_time_t);
+    }
+
+  protected:
     Convert();
-    template <class T> static T from_string(const std::string& str);
+    ~Convert() = default;
 };
 
 class String
@@ -59,6 +72,7 @@ class String
     static Colour to_colour(const std::string& str, const Colour default_colour);
     static bool is_whitespace(const std::string& str);
     static std::string add_trailing_spaces(const std::string& str, const uint max_size);
+    static std::string to_lower(const std::string& str);
 
   protected:
     String();

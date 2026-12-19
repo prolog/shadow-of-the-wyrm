@@ -4,6 +4,14 @@ function make_coordinate_key(y, x)
   return tostring(y) .. "-" .. tostring(x)
 end
 
+function tobool(p)
+  if p == "1" or p == "true" or p == "True" or p == "TRUE" or p == "t" or p == "T" then
+    return true
+  else
+    return false
+  end
+end
+
 function coord_tostring(y, x)
   return "(" .. tostring(y) .. "," .. tostring(x) .. ")"
 end
@@ -146,4 +154,20 @@ function drain_hp_and_ap(cr_id)
       set_creature_current_ap(cr_id, new_base_ap)
     end
   end
+end
+
+-- Split a string on a separator
+function split(string, separator)
+  local sep = separator
+  
+  if sep == nil or sep == "" then
+    sep = ","
+  end
+  
+  local tokens = {}
+  for str in string.gmatch(string, "([^"..sep.."]+)") do
+    table.insert(tokens, str)
+  end
+  
+  return tokens
 end

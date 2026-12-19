@@ -1,7 +1,7 @@
+#include <filesystem>
 #include <sstream>
 #include <vector>
 #include <boost/algorithm/string/trim.hpp> 
-#include <boost/filesystem.hpp>
 #include "Conversion.hpp"
 #include "Environment.hpp"
 #include "FileWriter.hpp"
@@ -10,6 +10,9 @@
 using namespace std;
 
 #ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN 0
+#endif
 #include <windows.h>
 #include <Lmcons.h>
 #elif defined(__unix__) || defined(__unix) || (defined(__APPLE__) && defined(__MACH__))
@@ -57,7 +60,7 @@ bool Environment::create_userdata_directory(const Settings* settings)
   // Leave other directory creation to the sysadmins.
   if (userdata_dir.find(user_home_dir) != std::string::npos)
   {
-    boost::filesystem::create_directory(userdata_dir);
+    std::filesystem::create_directory(userdata_dir);
   }
 
   return created;

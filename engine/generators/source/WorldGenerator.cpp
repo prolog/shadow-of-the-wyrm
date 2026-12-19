@@ -36,6 +36,11 @@ void async_worldgen(std::promise<MapPtr>&& mp)
 const int WorldGenerator::MIN_CREATURES_PER_VILLAGE = 12;
 const int WorldGenerator::MAX_CREATURES_PER_VILLAGE = 26;
 const int WorldGenerator::MAX_DANGER_LEVEL_FOR_WORLD_GEN = 50;
+const int WorldGenerator::ICE_SHEETS_X_DIVISOR_MIN = 2;
+const int WorldGenerator::ICE_SHEETS_X_DIVISOR_MAX = 3;
+const int WorldGenerator::ICEBERGS_Y_OFFSET_MIN = 2;
+const int WorldGenerator::ICEBERGS_Y_OFFSET_MAX = 8;
+const pair<int, int> WorldGenerator::ICEBERG_TILE_X_IN_Y = { 1, 100 };
 
 // Even though the map_terrain_type parameter is used to generate creatures, and UNDEFINED would normally be bad, it
 // shouldn't matter for the world, since there will never be creatures generated on it.
@@ -110,7 +115,9 @@ MapPtr WorldGenerator::generate(const Dimensions& dimensions)
   fill(result_map, tt);
 
   // Generate the random world
-  result_map = generate_random_islands(result_map);
+  generate_ice_sheets(result_map);
+  generate_random_islands(result_map);
+  generate_icebergs(result_map);
 
   // Generate villages and their surroundings
   populate_race_information();
@@ -120,12 +127,76 @@ MapPtr WorldGenerator::generate(const Dimensions& dimensions)
   return result_map;
 }
 
+void WorldGenerator::generate_ice_sheets(MapPtr result_map)
+{
+  if (result_map != nullptr)
+  {
+    Dimensions dim = result_map->size();
+    int rows = dim.get_y();
+    int cols = dim.get_x();
+    int ice_sheet_length = RNG::range(cols / ICE_SHEETS_X_DIVISOR_MAX, cols / ICE_SHEETS_X_DIVISOR_MIN);
+    int steps = ice_sheet_length / 2;
+    int center = cols / 2;
+    int step = 0;
+    TilePtr ice_field;
+    vector<Coordinate> coords;
+
+    while (step < steps)
+    {
+      coords = { {0, center + step}, {0, center - step}, {rows - 1, center + step}, {rows - 1, center - step} };
+
+      for (const auto& coord : coords)
+      {
+        ice_field = tg.generate(TileType::TILE_TYPE_ICE_FIELD);
+        result_map->insert(coord, ice_field);
+      }
+
+      step++;
+    }
+  }
+}
+
+void WorldGenerator::generate_icebergs(MapPtr result_map)
+{
+  if (result_map != nullptr)
+  {
+    Dimensions dim = result_map->size();
+    int rows = dim.get_y();
+    int cols = dim.get_x();
+    int y_offset = RNG::range(ICEBERGS_Y_OFFSET_MIN, ICEBERGS_Y_OFFSET_MAX);
+    TilePtr tile;
+
+    for (int y = ICEBERGS_Y_OFFSET_MIN; y < y_offset; y++)
+    {
+      for (int x = 0; x < cols; x++)
+      {
+        for (int y_cur : {y, rows - 1 - y})
+        {
+          tile = result_map->at(y_cur, x);
+
+          if (tile != nullptr &&
+              tile->get_tile_type() == TileType::TILE_TYPE_SEA &&
+              RNG::x_in_y_chance(ICEBERG_TILE_X_IN_Y))
+          {
+            tile = tg.generate(TileType::TILE_TYPE_ICEBERG);
+            result_map->insert(y_cur, x, tile);
+          }
+        }
+      }
+    }
+  }
+}
+
 // When done, translate the cell map MapPtr.
-MapPtr WorldGenerator::generate_random_islands(MapPtr result_map)
+void WorldGenerator::generate_random_islands(MapPtr result_map)
 {
   TilePtr tile;
   Dimensions dimensions = result_map->size();
-  int rows = dimensions.get_y();
+
+  // The usable rows is slightly less than the total to allow ofr nice-looking
+  // ice sheets at the far north and south of the world.
+  int usable_rows_start = 2;
+  int usable_rows = dimensions.get_y() - 2;
   int cols = dimensions.get_x();
   
   CellMap cell_map, forest_cell_map, hills_cell_map, mountains_cell_map, scrub_cell_map, marsh_cell_map, desert_cell_map;
@@ -133,7 +204,7 @@ MapPtr WorldGenerator::generate_random_islands(MapPtr result_map)
   
   populate_terrain_cell_maps(dimensions, cell_map, forest_cell_map, hills_cell_map, mountains_cell_map, scrub_cell_map, marsh_cell_map, desert_cell_map);
 
-  for (int row = 0; row < rows; row++)
+  for (int row = usable_rows_start; row < usable_rows; row++)
   {
     for (int col = 0; col < cols; col++)
     {
@@ -157,8 +228,6 @@ MapPtr WorldGenerator::generate_random_islands(MapPtr result_map)
       post_process_cell(result_map, row, col);
     }
   }
-
-  return result_map;
 }
 
 void WorldGenerator::post_process_cell(MapPtr map, const int row, const int col)
@@ -648,18 +717,22 @@ void WorldGenerator::set_village_races(MapPtr map)
 void WorldGenerator::set_initial_creatures_for_village(TilePtr tile, const string& village_race_id)
 {
   // Get the list of potential creatures.
-  vector<string> creature_ids = get_potential_creatures(village_race_id);
+  pair<vector<string>, vector<string>> creature_ids = get_potential_creatures(village_race_id);
 
   // Create the list of creatures on the village tile.
   set_creatures_to_village_tile(tile, creature_ids);
 }
 
-// Get a list of all potential creatures for the village: must allow TILE_TYPE_VILLAGE,
-// the race ID must match, and they must not have hit the max number of generated
-// creatures at the time this function runs.
-vector<string> WorldGenerator::get_potential_creatures(const string& village_race_id)
+// Get a list of all potential creatures for the village: must allow 
+// TILE_TYPE_VILLAGE, the race ID must match, and they must not have hit the 
+// max number of generated creatures at the time this function runs.
+//
+// For the return value, the pair.first refers to all creatures for a village
+// who are specifically of that race. pair.second are creatures who could
+// be that race (multi-race creatures like commoners, farmers, and so on).
+pair<vector<string>, vector<string>> WorldGenerator::get_potential_creatures(const string& village_race_id)
 {
-  vector<string> valid_creature_ids;
+  pair<vector<string>, vector<string>> valid_creature_ids = { {}, {} };
   Game& game = Game::instance();
   CreatureGenerationValuesMap& cgv_map = game.get_creature_generation_values_ref();
 
@@ -670,17 +743,33 @@ vector<string> WorldGenerator::get_potential_creatures(const string& village_rac
     int max = cgv_pair.second.get_maximum();
 
     if (allowable_terrain.find(TileType::TILE_TYPE_VILLAGE) != allowable_terrain.end() 
-     && race_id == village_race_id
      && (max == CreatureGenerationConstants::CREATURE_GENERATION_UNLIMITED || cgv_pair.second.get_current() < max))
     {
-      CreatureGenerationOptions cgo;
-      cgo.set_id(cgv_pair.first);
+      set<string> races = String::create_string_set_from_csv_string(race_id);
+      vector<string>* cr_ids = &valid_creature_ids.first;
+      bool add = false;
 
-      // All creatures generated in villages should be docile.
-      cgo.set_hostility(CreatureID::CREATURE_ID_PLAYER, false);
+      if (race_id == village_race_id)
+      {
+        add = true;
+      }
+      else if (races.find(village_race_id) != races.end())
+      {
+        cr_ids = &valid_creature_ids.second;
+        add = true;
+      }
 
-      CreatureGenerationOptionsStringBuilder cgob;
-      valid_creature_ids.push_back(cgob.build(cgo));
+      if (add)
+      {
+        CreatureGenerationOptions cgo;
+        cgo.set_id(cgv_pair.first);
+
+        // All creatures generated in villages should be docile.
+        cgo.set_hostility(CreatureID::CREATURE_ID_PLAYER, false);
+
+        CreatureGenerationOptionsStringBuilder cgob;
+        cr_ids->push_back(cgob.build(cgo));
+      }
     }
   }
 
@@ -689,17 +778,34 @@ vector<string> WorldGenerator::get_potential_creatures(const string& village_rac
 
 // Generate a random number of creatures from the provided vector of valid
 // creature IDs, and set them on the village tile.
-void WorldGenerator::set_creatures_to_village_tile(TilePtr tile, const vector<string>& valid_creature_ids)
+void WorldGenerator::set_creatures_to_village_tile(TilePtr tile, const pair<vector<string>, vector<string>>& valid_creature_ids)
 {
-  if (!valid_creature_ids.empty())
+  if (!(valid_creature_ids.first.empty() && valid_creature_ids.second.empty()))
   {
     vector<string> creatures_to_gen;
     int num_creatures = RNG::range(MIN_CREATURES_PER_VILLAGE, MAX_CREATURES_PER_VILLAGE);
-    size_t max_creature_idx = valid_creature_ids.size() - 1;
 
     for (int i = 0; i < num_creatures; i++)
     {
-      creatures_to_gen.push_back(valid_creature_ids.at(RNG::range(0, max_creature_idx)));
+      const vector<string>* cr_ids = &valid_creature_ids.first;
+
+      // The more generic creatures that can appear in any town are less
+      // likely to appear.
+      if (RNG::x_in_y_chance(1, 3))
+      {
+        cr_ids = &valid_creature_ids.second;
+      }
+
+      if (cr_ids != nullptr)
+      {
+        if (cr_ids->empty())
+        {
+          continue;
+        }
+
+        size_t max_creature_idx = cr_ids->size() - 1;
+        creatures_to_gen.push_back(cr_ids->at(RNG::range(0, max_creature_idx)));
+      }
     }
 
     string creatures_csv = String::create_csv_from_string_vector(creatures_to_gen);
@@ -829,6 +935,13 @@ void WorldGenerator::set_treasure(MapPtr map)
 {
   if (map != nullptr)
   {
+    std::set<TileType> allowable_shipwreck_tt = { TileType::TILE_TYPE_FIELD, 
+                                                  TileType::TILE_TYPE_FOREST, 
+                                                  TileType::TILE_TYPE_DESERT, 
+                                                  TileType::TILE_TYPE_MARSH, 
+                                                  TileType::TILE_TYPE_MOUNTAINS, 
+                                                  TileType::TILE_TYPE_HILLS };
+
     NormalDistribution forest_treasures(40, 12);
     NormalDistribution desert_treasures(50, 15);
     NormalDistribution marsh_treasures(60, 12);
@@ -840,6 +953,11 @@ void WorldGenerator::set_treasure(MapPtr map)
     bool marsh_override = true;
     bool underwater_override = true;
     bool mountain_override = true;
+
+    std::map<TileType, std::pair<NormalDistribution, bool>> allowable_treasure_tiles = { {TileType::TILE_TYPE_FOREST, {forest_treasures, true}},
+                                                                                         {TileType::TILE_TYPE_DESERT, {desert_treasures, true}},
+                                                                                         {TileType::TILE_TYPE_MARSH, {marsh_treasures, true}},
+                                                                                         {TileType::TILE_TYPE_MOUNTAINS, {mountain_treasures, true}} };
 
     TilesContainer& tc = map->get_tiles_ref();
     
@@ -861,7 +979,11 @@ void WorldGenerator::set_treasure(MapPtr map)
         // at least one cardinally-adjacent sea tile.
         Coordinate c = MapUtils::convert_map_key_to_coordinate(tc_pair.first);
 
-        if (MapUtils::adjacent_tiles_contain_type(map, c, { Direction::DIRECTION_NORTH, Direction::DIRECTION_SOUTH, Direction::DIRECTION_EAST, Direction::DIRECTION_WEST }, TileType::TILE_TYPE_SEA))
+        // Generate shipwrecks next to tiles that respect coastlines - 
+        // otherwise, you'll get dungeons/crypts/etc labelled as having
+        // shipwrecks, but there won't be any way to generate them.
+        if (MapUtils::adjacent_tiles_contain_type(map, c, { Direction::DIRECTION_NORTH, Direction::DIRECTION_SOUTH, Direction::DIRECTION_EAST, Direction::DIRECTION_WEST }, TileType::TILE_TYPE_SEA) &&
+            std::find(allowable_shipwreck_tt.begin(), allowable_shipwreck_tt.end(), tt) != allowable_shipwreck_tt.end())
         {
           potentially_add_treasure(tc_pair.first, tc_pair.second, underwater_treasures, underwater_override, true);
         }

@@ -35,6 +35,8 @@
 #include "GraveyardGeneratorFactory.hpp"
 #include "HamletGenerator.hpp"
 #include "HillsGenerator.hpp"
+#include "IceFieldGenerator.hpp"
+#include "IcebergGenerator.hpp"
 #include "IslandSacrificeSiteGenerator.hpp"
 #include "ItemGenerationManager.hpp"
 #include "KeepRuinsGenerator.hpp"
@@ -98,6 +100,8 @@ void treasure_description(const bool is_underwater);
 void test_other_maps();
 std::string generate_void();
 std::string generate_mountains();
+std::string generate_ice_field();
+std::string generate_iceberg();
 
 // Custom maps
 void load_custom_maps();
@@ -121,7 +125,7 @@ std::string generate_dungeon();
 std::string generate_spiral_dungeon();
 std::string generate_field_road();
 std::string generate_forest_road();
-std::string generate_sea();
+std::string generate_sea(const bool shoals);
 std::string generate_world();
 std::string generate_cavern();
 std::string generate_ordered_graveyard();
@@ -654,9 +658,20 @@ std::string generate_spiral_dungeon()
   return map_to_string(sd_map);
 }
 
-std::string generate_sea()
+std::string generate_sea(const bool shoals)
 {
   GeneratorPtr sea_gen = std::make_unique<SeaGenerator>("");
+  std::vector<TileType> surround;
+
+  if (shoals)
+  {
+    for (int i = 0; i < 10; i++)
+    {
+      surround.push_back(TileType::TILE_TYPE_MOUNTAINS);
+    }
+  }
+
+  sea_gen->set_adjacent_tile_types(surround);
   MapPtr sea_map = sea_gen->generate();
   std::cout << map_to_string(sea_map, false);
   return map_to_string(sea_map);
@@ -1296,6 +1311,9 @@ void test_other_maps()
     std::cout << "Other Maps" << std::endl << std::endl;
     std::cout << "0. Void" << std::endl;
     std::cout << "1. Mountains" << std::endl;
+    std::cout << "2. Ice Field" << std::endl;
+    std::cout << "3. Iceberg" << std::endl;
+    std::cout << "4. Sea with shoals" << std::endl;
     std::cout << "-1. Quit" << std::endl << std::endl;
     std::cin >> option;
 
@@ -1308,6 +1326,18 @@ void test_other_maps()
       case 1:
         map = generate_mountains();
         output_map(map, "mountains_test.html");
+        break;
+      case 2:
+        map = generate_ice_field();
+        output_map(map, "ice_field_test.html");
+        break;
+      case 3:
+        map = generate_iceberg();
+        output_map(map, "iceberg_test.html");
+        break;
+      case 4: 
+        map = generate_sea(true);
+        output_map(map, "sea_shoals_test.html");
       default: 
         break;
     }
@@ -1383,6 +1413,22 @@ std::string generate_mountains()
 {
   GeneratorPtr mt_gen = std::make_unique<MountainsGenerator>("");
   MapPtr map = mt_gen->generate();
+  std::cout << map_to_string(map, false);
+  return map_to_string(map);
+}
+
+std::string generate_ice_field()
+{
+  GeneratorPtr if_gen = std::make_unique<IceFieldGenerator>("");
+  MapPtr map = if_gen->generate();
+  std::cout << map_to_string(map, false);
+  return map_to_string(map);
+}
+
+std::string generate_iceberg()
+{
+  GeneratorPtr ib_gen = std::make_unique<IcebergGenerator>("");
+  MapPtr map = ib_gen->generate();
   std::cout << map_to_string(map, false);
   return map_to_string(map);
 }
@@ -1656,7 +1702,7 @@ int main(int, char**)
         output_map(map, "forest_road_test.html");
         break;
       case 11:
-        map = generate_sea();
+        map = generate_sea(false);
         output_map(map, "sea_test.html");
         break;
       case 12:

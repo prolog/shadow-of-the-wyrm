@@ -1,8 +1,9 @@
 #include <fstream>
+#include <map>
+#include <regex>
 #include <boost/algorithm/string.hpp>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include <boost/functional/hash/hash.hpp>
-#include <boost/regex.hpp>
 #include "zlib.h" // compression
 #include "global_prototypes.hpp"
 #include "CompilationDetails.hpp"
@@ -20,7 +21,6 @@
 
 using namespace std;
 using namespace boost::algorithm;
-using namespace boost::filesystem;
 
 // Save the entire game state to disk
 string Serialization::save(CreaturePtr creature)
@@ -216,7 +216,7 @@ void Serialization::read_game_stream(istream& stream)
 
 bool Serialization::delete_savefile(const string& filename)
 {
-  path savefile(filename);
+  filesystem::path savefile(filename);
   return remove(savefile);
 }
 
@@ -242,7 +242,7 @@ bool Serialization::does_savefile_exist_for_user_and_character(const string& use
   Settings& settings = game.get_settings_ref();
   string userdata_dir = Environment::get_userdata_directory(&settings);
   string filename = generate_savefile_name(userdata_dir, user_name, character_name);
-  path save_file_filter(filename);
+  filesystem::path save_file_filter(filename);
 
   return (exists(save_file_filter));
 }
@@ -254,27 +254,35 @@ vector<pair<string, string>> Serialization::get_save_file_names(const bool singl
   vector<pair<string,string>> save_files;
   string user_name = Environment::get_user_name();
   string userdata_dir = Environment::get_userdata_directory(&settings);
-  path save_file_filter(userdata_dir + ".");
-  directory_iterator end_it;
+  filesystem::path save_file_filter(userdata_dir + ".");
+  filesystem::directory_iterator end_it;
 
-  boost::regex e(FileConstants::SAVEFILE_PATTERN);
+  typedef std::multimap<filesystem::file_time_type, std::pair<std::string, std::string>> fspath_detail_t;
+  fspath_detail_t fs_paths;
+
+  std::regex e(FileConstants::SAVEFILE_PATTERN);
 
   if (exists(save_file_filter))
   {
-    for (directory_iterator d_it(save_file_filter); d_it != end_it; d_it++)
+    for (filesystem::directory_iterator d_it(save_file_filter); d_it != end_it; d_it++)
     {
       string filename = d_it->path().string();
 
-      if (boost::regex_search(filename,e))
+      if (std::regex_search(filename,e))
       {
         pair<bool, string> save_file_availability = get_save_file_availability_and_synopsis(d_it->path().string(), single_user_mode, skip_metadata_verification);
 
         if (save_file_availability.first == true)
         {
-          save_files.push_back(make_pair(filename, save_file_availability.second));
+          fs_paths.insert(fspath_detail_t::value_type(filesystem::last_write_time(d_it->path()), std::make_pair(filename, save_file_availability.second)));
         }
       }
     }
+  }
+
+  for (auto fs_it = fs_paths.rbegin(); fs_it != fs_paths.rend(); fs_it++)
+  {
+    save_files.push_back(std::make_pair(fs_it->second.first, fs_it->second.second));
   }
 
   return save_files;

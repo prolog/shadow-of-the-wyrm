@@ -3,21 +3,17 @@
 #include "ShadowOfTheWyrmEngine.hpp"
 #include "AgeSelectionScreen.hpp"
 #include "Class.hpp"
-#include "ClassSelectionScreen.hpp"
+#include "ClassManager.hpp"
 #include "Conducts.hpp"
 #include "Conversion.hpp"
 #include "Creature.hpp"
 #include "CreatureFactory.hpp"
 #include "CreatureUtils.hpp"
-#include "DeitySelectionScreen.hpp"
-#include "DisplaySettings.hpp"
 #include "DisplayTile.hpp"
-#include "EyeSelectionScreen.hpp"
 #include "FeatureGenerator.hpp"
 #include "FileConstants.hpp"
 #include "Game.hpp"
 #include "GameUtils.hpp"
-#include "HairSelectionScreen.hpp"
 #include "HighScoreScreen.hpp"
 #include "ItemDescriptionRandomizer.hpp"
 #include "ItemIdentifier.hpp"
@@ -29,16 +25,13 @@
 #include "Naming.hpp"
 #include "PlayerDecisionStrategy.hpp"
 #include "RaceManager.hpp"
-#include "RaceSelectionScreen.hpp"
 #include "RecipeRandomizer.hpp"
-#include "ReligionConstants.hpp"
 #include "RNG.hpp"
 #include "ScriptConstants.hpp"
 #include "Serialization.hpp"
 #include "Settings.hpp"
 #include "Setting.hpp"
-#include "SexSelectionScreen.hpp"
-#include "StartingLocationSelectionScreen.hpp"
+#include "CharacterSelection.hpp"
 #include "TextKeys.hpp"
 #include "TextMessages.hpp"
 #include "XMLConfigurationReader.hpp"
@@ -192,10 +185,10 @@ void ShadowOfTheWyrmEngine::setup_display(const Settings& settings)
   if (display)
   {
     // Use newfangled colour?  Or traditional mono?
-    string colour = DisplaySettings::DISPLAY_SETTING_COLOUR;
+    string colour = Setting::DISPLAY_SETTING_COLOUR;
     display->set_property(colour, settings.get_setting(colour));
 
-    string mono_colour = DisplaySettings::DISPLAY_SETTING_MONOCHROME_COLOUR;
+    string mono_colour = Setting::DISPLAY_SETTING_MONOCHROME_COLOUR;
     display->set_property(mono_colour, settings.get_setting(mono_colour));
 
     // For graphical/tiled displays, force ASCII?
@@ -438,279 +431,39 @@ bool ShadowOfTheWyrmEngine::process_new_game()
   }
 
   Game& game = Game::instance();
-  const Settings& settings = game.get_settings_ref();
   CreatureSex sex = CreatureSex::CREATURE_SEX_MALE;
-    
+
+  RaceManager rm;
+  ClassManager cm;
+
   const RaceMap& races   = game.get_races_ref();
   const ClassMap& classes = game.get_classes_ref();
   
   Option opt;
-
-  string default_sex = settings.get_setting(Setting::DEFAULT_SEX);
-  bool prompt_user_for_sex = true;
-
-  if (!default_sex.empty())
-  {
-    int sex_i = String::to_int(default_sex);
-    sex = static_cast<CreatureSex>(sex_i);
-    prompt_user_for_sex = false;
-  }
-
-  if (prompt_user_for_sex)
-  {
-    SexSelectionScreen sex_selection(display);
-    string sex_selection_s = sex_selection.display();
-    int keyboard_selection = Char::keyboard_selection_char_to_int(sex_selection_s.at(0));
-
-    if (opt.is_random_option(sex_selection_s.at(0)))
-    {
-      sex = static_cast<CreatureSex>(RNG::range(static_cast<int>(CreatureSex::CREATURE_SEX_MALE), static_cast<int>(CreatureSex::CREATURE_SEX_FEMALE)));
-    }
-    else
-    {
-      sex = static_cast<CreatureSex>(keyboard_selection);
-    }
-  }
-
-  string default_race_id = game.get_settings_ref().get_setting(Setting::DEFAULT_RACE_ID);
-  auto r_it = races.find(default_race_id);
-  bool prompt_user_for_race_selection = true;
-  string selected_race_id;
-  Race* race = nullptr;
-
-  if (r_it != races.end())
-  {
-    race = r_it->second.get();
-
-    if (race && race->get_user_playable())
-    {
-      prompt_user_for_race_selection = false;
-      selected_race_id = default_race_id;
-    }
-  }
-
   string creature_synopsis;
-
-  if (prompt_user_for_race_selection)
-  {
-    creature_synopsis = TextMessages::get_character_creation_synopsis(sex, nullptr, nullptr, "", nullptr);
-    RaceSelectionScreen race_selection(display, creature_synopsis);
-    string race_index = race_selection.display();
-
-    if (opt.is_random_option(race_index.at(0)))
-    {
-      Race* random_race = CreatureUtils::get_random_user_playable_race();
-
-      if (random_race != nullptr)
-      {
-        selected_race_id = random_race->get_race_id();
-      }
-    }
-    else
-    {
-      int race_idx = Char::keyboard_selection_char_to_int(race_index.at(0));
-      selected_race_id = Integer::to_string_key_at_given_position_in_rc_map(races, race_idx);
-    }
-  }
-
-  string default_class_id = settings.get_setting(Setting::DEFAULT_CLASS_ID);
-  const auto c_it = classes.find(default_class_id);
-  bool prompt_user_for_class_selection = true;
+  string selected_race_id;
   string selected_class_id;
-
-  if (c_it != classes.end())
-  {
-    Class* cur_class = c_it->second.get();
-
-    if (cur_class && cur_class->get_user_playable())
-    {
-      prompt_user_for_class_selection = false;
-      selected_class_id = default_class_id;
-    }
-  }
-
-  if (prompt_user_for_class_selection)
-  {
-    RaceManager rm;
-    Race* sel_race = rm.get_race(selected_race_id);
-    creature_synopsis = TextMessages::get_character_creation_synopsis(sex, sel_race, nullptr, "", nullptr);
-    
-    ClassSelectionScreen class_selection(display, creature_synopsis);
-    string class_index = class_selection.display();
-
-    if (opt.is_random_option(class_index.at(0)))
-    {
-      Class* cur_class = CreatureUtils::get_random_user_playable_class();
-
-      if (cur_class != nullptr)
-      {
-        selected_class_id = cur_class->get_class_id();
-      }
-    }
-    else
-    {
-      int class_idx = Char::keyboard_selection_char_to_int(class_index.at(0));
-      selected_class_id = Integer::to_string_key_at_given_position_in_rc_map(classes, class_idx);
-    }
-  }
-
-  Race* selected_race = races.find(selected_race_id)->second.get();
-  Class* selected_class = classes.find(selected_class_id)->second.get();
-
-  creature_synopsis = TextMessages::get_character_creation_synopsis(sex, selected_race, selected_class, "", nullptr);
-
   HairColour hair_colour = HairColour::HAIR_NA;
-  string default_hair = settings.get_setting(Setting::DEFAULT_HAIR_COLOUR);
-
-  if (!default_hair.empty())
-  {
-    HairColour hc = static_cast<HairColour>(String::to_int(default_hair));
-
-    if (hc == HairColour::HAIR_NA)
-    {
-      HairSelectionScreen hss(display, creature_synopsis);
-      string val = hss.display();
-
-      if (!opt.is_random_option(val.at(0)))
-      {
-        hair_colour = static_cast<HairColour>(Char::keyboard_selection_char_to_int(val.at(0)));
-      }
-    }
-    else
-    {
-      hair_colour = hc;
-    }
-  }
-
   EyeColour eye_colour = EyeColour::EYE_COLOUR_NA;
-  string default_eye = settings.get_setting(Setting::DEFAULT_EYE_COLOUR);
-  if (!default_eye.empty())
-  {
-    EyeColour ec = static_cast<EyeColour>(String::to_int(default_eye));
-
-    if (ec == EyeColour::EYE_COLOUR_NA)
-    {
-      EyeSelectionScreen ess(display, creature_synopsis);
-      string val = ess.display();
-
-      if (!opt.is_random_option(val.at(0)))
-      {
-        eye_colour = static_cast<EyeColour>(Char::keyboard_selection_char_to_int(val.at(0)));
-      }
-    }
-    else
-    {
-      eye_colour = ec;
-    }
-  }
-
-  string default_age = settings.get_setting(Setting::DEFAULT_AGE);
-  bool show_age_screen = false;
   int age = -1;
-
-  if (race != nullptr)
-  {
-    if (!default_age.empty())
-    {
-      age = String::to_int(default_age);
-
-      if (age == -1)
-      {
-        show_age_screen = true;
-      }
-    }
-  }
-
-  if (show_age_screen)
-  {
-    RaceManager rm;
-    Race* sel_race = rm.get_race(selected_race_id);
-    AgeInfo age_info = sel_race->get_age_info();
-    int min_select_age = age_info.get_starting_age().get_min();
-    int max_select_age = age_info.get_maximum_age().get_min() - 1;
-    bool valid_age = false;
-
-    while (!valid_age)
-    {
-      AgeSelectionScreen ass(display, creature_synopsis, min_select_age, max_select_age);
-      age = String::to_int(ass.display());
-      valid_age = selected_race->is_valid_starting_age(age);
-    }
-  }
-
-  string default_deity_id = settings.get_setting(Setting::DEFAULT_DEITY_ID);
-  bool prompt_user_for_deity_selection = true;
-  vector<string> deity_ids = selected_race->get_initial_deity_ids();
   string selected_deity_id;
-
-  if (std::find(deity_ids.begin(), deity_ids.end(), default_deity_id) != deity_ids.end())
-  {
-    selected_deity_id = default_deity_id;
-    prompt_user_for_deity_selection = false;
-  }
-
-  if (prompt_user_for_deity_selection)
-  {
-    DeitySelectionScreen deity_selection(display, selected_race, creature_synopsis);
-    string deity_index = deity_selection.display();
-
-    if (opt.is_random_option(deity_index.at(0)))
-    {
-      Deity* deity = CreatureUtils::get_random_deity_for_race(selected_race);
-
-      if (deity != nullptr)
-      {
-        selected_deity_id = deity->get_id();
-      }
-    }
-    else
-    {
-      int deity_idx = Char::keyboard_selection_char_to_int(deity_index.at(0));
-
-      for (uint i = 0; i < deity_ids.size(); i++)
-      {
-        if (static_cast<int>(i) == deity_idx)
-        {
-          selected_deity_id = deity_ids.at(i);
-          break;
-        }
-      }
-
-      // If we selected something, but we didn't find the ID, assume it's
-      // the Godless ID.
-      if (selected_deity_id.empty())
-      {
-        selected_deity_id = ReligionConstants::DEITY_ID_GODLESS;
-      }
-    }
-  }
-
-  string default_starting_location_id = settings.get_setting(Setting::DEFAULT_STARTING_LOCATION_ID);
-  StartingLocationMap sm = game.get_starting_locations();
   StartingLocation sl;
-  auto sm_it = sm.find(default_starting_location_id);
 
-  if (sm_it != sm.end())
-  {
-    sl = sm_it->second;
-  }
-  else
-  {
-    creature_synopsis = TextMessages::get_character_creation_synopsis(sex, selected_race, selected_class, selected_deity_id, nullptr);
-    StartingLocationSelectionScreen sl_selection(display, creature_synopsis, sm);
-    string sl_sidx = sl_selection.display();
+  CharacterSelection cs;
+  cs.select_sex(display, sex);
 
-    if (opt.is_random_option(sl_sidx.at(0)))
-    {
-      sl = GameUtils::get_random_starting_location(sm);
-    }
-    else
-    {
-      int sl_idx = Char::keyboard_selection_char_to_int(sl_sidx.at(0));
-      string selected_starting_location_id = Integer::to_string_key_at_given_position_in_map(sm, sl_idx);
-      sl = sm.find(selected_starting_location_id)->second;
-    }
-  }
+  cs.select_race(display, races, sex, selected_race_id, creature_synopsis);
+  Race* sel_race = rm.get_race(selected_race_id);
+
+  cs.select_class(display, classes, sex, sel_race, selected_class_id, creature_synopsis);
+  Class* sel_class = cm.get_class(selected_class_id);
+  creature_synopsis = TextMessages::get_character_creation_synopsis(sex, sel_race, sel_class, "", nullptr);
+
+  cs.select_hair(display, creature_synopsis, hair_colour);
+  cs.select_eyes(display, creature_synopsis, eye_colour);
+  cs.select_age(display, sel_race, creature_synopsis, age);
+  cs.select_deity(display, sel_race, creature_synopsis, selected_deity_id);
+  cs.select_starting_location(display, sex, sel_race, sel_class, selected_deity_id, creature_synopsis, sl);
 
   CharacterCreationDetails ccd(sex, hair_colour, eye_colour, age, selected_race_id, selected_class_id, selected_deity_id, sl);
   return process_name_and_start(ccd);

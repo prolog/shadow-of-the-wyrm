@@ -147,6 +147,8 @@ class MapUtils
     static bool has_known_treasure(TilePtr tile, CreaturePtr creature, const bool mark_skill);
     static bool has_known_shipwreck(MapPtr map, TilePtr tile, CreaturePtr creature, const bool mark_skill);
     static std::string get_shipwreck_min_lore(MapPtr map, TilePtr tile);
+    static std::string get_shipwreck_revealed(MapPtr map, TilePtr tile);
+    static std::string get_tile_or_overworld_map_property(MapPtr map, TilePtr tile, const std::string& property_name);
 
     static std::pair<bool, std::string> can_change_zlevel(CreaturePtr creature, MapPtr map, TilePtr tile, const Direction d);
 
@@ -156,7 +158,9 @@ class MapUtils
     static SkillType get_lore_skill_for_terrain(TilePtr tile);
     static int get_threat_distance_score_for_direction(CreaturePtr creature, const Direction d, MapPtr map, MapPtr view_map);
     static std::string get_drop_sound(TileSuperType tst);
+    static void blind_adjacent_creatures(CreaturePtr attacking_creature, MapPtr map, const Coordinate& centre_coord);
 
+    static std::vector<TileType> get_adjacent_tile_types(MapPtr map, const Coordinate& c);
   protected: 
     static void add_connected_tiles_to_component(MapPtr map, const Coordinate& coord, const Dimensions& dim, const std::set<TileType>& exclusion_tiles, Component* component);
     static bool is_tile_contained_in_an_existing_component(const Coordinate&, const MapComponents& components);
@@ -167,5 +171,7 @@ class MapUtils
     static void run_movement_scripts(CreaturePtr creature, const std::string& map_id, const Coordinate& c);
 
     static const int PLAYER_RESTRICTED_ZONE_RADIUS;
-    static const int CANNOT_MOVE_SCORE;
+    static const int WILL_NOT_MOVE_SCORE;
+    static const int HAS_ESCAPE_SCORE;
+    static const int BLIND_ADJACENT_CREATURES_EFFECT_BONUS;
 };

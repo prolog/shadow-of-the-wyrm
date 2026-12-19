@@ -48,6 +48,7 @@ class CreatureProperties
     static const std::string CREATURE_PROPERTIES_CHARACTER_STARTED;
     static const std::string CREATURE_PROPERTIES_GAME_DATE;
     static const std::string CREATURE_PROPERTIES_COWARD;
+    static const std::string CREATURE_PROPERTIES_PERMANENT_COWARD;
     static const std::string CREATURE_PROPERTIES_FLEEING;
     static const std::string CREATURE_PROPERTIES_MINER;
     static const std::string CREATURE_PROPERTIES_HIDING_COOLDOWN;
@@ -57,7 +58,12 @@ class CreatureProperties
     static const std::string CREATURE_PROPERTIES_HIVE_ITEMS;
     static const std::string CREATURE_PROPERTIES_HIVE_LEADER;
 
+    static const std::string CREATURE_PROPERTIES_IGNORE_HIDDEN;
+    static const std::string CREATURE_PROPERTIES_ROBBED;
+
   protected:
     CreatureProperties();
     ~CreatureProperties();
 };
+
+constexpr auto CCREATURE_PROPERTIES_ROBBED = "CREATURE_PROPERTIES_ROBBED";

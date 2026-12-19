@@ -1,5 +1,7 @@
 #include <boost/tokenizer.hpp>
 #include "ActionTextKeys.hpp"
+#include "BlindedCalculator.hpp"
+#include "CombatManager.hpp"
 #include "Conversion.hpp"
 #include "CoordUtils.hpp"
 #include "CreatureFactory.hpp"
@@ -33,6 +35,7 @@
 #include "RageEffect.hpp"
 #include "RNG.hpp"
 #include "SettlementGeneratorUtils.hpp"
+#include "StatusEffectFactory.hpp"
 #include "TextKeys.hpp"
 #include "TextMessages.hpp"
 #include "TileDescriber.hpp"
@@ -45,7 +48,9 @@
 using namespace std;
 
 const int MapUtils::PLAYER_RESTRICTED_ZONE_RADIUS = 8;
-const int MapUtils::CANNOT_MOVE_SCORE = -1;
+const int MapUtils::WILL_NOT_MOVE_SCORE = -1;
+const int MapUtils::HAS_ESCAPE_SCORE = 100;
+const int MapUtils::BLIND_ADJACENT_CREATURES_EFFECT_BONUS = 75;
 
 string MapUtils::get_tile_direction_description(const Coordinate& base, const Coordinate& dest)
 {
@@ -702,9 +707,11 @@ bool MapUtils::adjacent_tiles_match_type(MapPtr map, const Coordinate& c, const 
 // Do the adjacent tiles in the given direction contain a particular tile type?
 bool MapUtils::adjacent_tiles_contain_type(MapPtr map, const Coordinate& c, const vector<Direction>& directions, const TileType type_to_match)
 {
+  TilePtr tile;
+
   for (const Direction d : directions)
   {
-    TilePtr tile = map->at(CoordUtils::get_new_coordinate(c, d));
+    tile = map->at(CoordUtils::get_new_coordinate(c, d));
 
     if (tile && tile->get_tile_type() == type_to_match)
     {
@@ -2769,13 +2776,14 @@ bool MapUtils::has_known_shipwreck(MapPtr map, TilePtr tile, CreaturePtr creatur
   if (tile != nullptr && creature != nullptr)
   {
     string difficulty = get_shipwreck_min_lore(map, tile);
+    string revealed_shipwreck = get_shipwreck_revealed(map, tile);
 
     if (!difficulty.empty())
     {
       int diff = String::to_int(difficulty);
       SkillType required_skill = SkillType::SKILL_GENERAL_OCEAN_LORE;
 
-      if (creature->get_skills().get_value(required_skill) >= diff)
+      if (creature->get_skills().get_value(required_skill) >= diff || (!revealed_shipwreck.empty() && String::to_bool(revealed_shipwreck)))
       {
         has_shipwreck = true;
       }
@@ -2800,19 +2808,29 @@ bool MapUtils::has_known_shipwreck(MapPtr map, TilePtr tile, CreaturePtr creatur
 
 string MapUtils::get_shipwreck_min_lore(MapPtr map, TilePtr tile)
 {
-  string min_lore;
+  return get_tile_or_overworld_map_property(map, tile, TileProperties::TILE_PROPERTY_UNDERWATER_MIN_LORE_REQUIRED);
+}
+
+string MapUtils::get_shipwreck_revealed(MapPtr map, TilePtr tile)
+{
+  return get_tile_or_overworld_map_property(map, tile, TileProperties::TILE_PROPERTY_REVEALED_SHIPWRECK);
+}
+
+string MapUtils::get_tile_or_overworld_map_property(MapPtr map, TilePtr tile, const string& property_name)
+{
+  string prop;
 
   if (tile != nullptr)
   {
-    min_lore = tile->get_additional_property(TileProperties::TILE_PROPERTY_UNDERWATER_MIN_LORE_REQUIRED);
+    prop = tile->get_additional_property(property_name);
 
-    if (min_lore.empty() && map != nullptr && map->get_map_type() == MapType::MAP_TYPE_OVERWORLD)
+    if (prop.empty() && map != nullptr && map->get_map_type() == MapType::MAP_TYPE_OVERWORLD)
     {
-      min_lore = map->get_property(TileProperties::TILE_PROPERTY_UNDERWATER_MIN_LORE_REQUIRED);
+      prop = map->get_property(property_name);
     }
   }
 
-  return min_lore;
+  return prop;
 }
 
 pair<bool, string> MapUtils::can_change_zlevel(CreaturePtr creature, MapPtr map, TilePtr tile, const Direction d)
@@ -2948,7 +2966,7 @@ SkillType MapUtils::get_lore_skill_for_terrain(TilePtr tile)
 
 int MapUtils::get_threat_distance_score_for_direction(CreaturePtr creature, const Direction d, MapPtr map, MapPtr view_map)
 {
-  int score = 0;
+  int score = 1;
 
   if (creature != nullptr && map != nullptr && view_map != nullptr)
   {
@@ -2958,9 +2976,20 @@ int MapUtils::get_threat_distance_score_for_direction(CreaturePtr creature, cons
 
     if (new_tile != nullptr)
     {
-      if (!MapUtils::is_tile_available_for_creature(creature, new_tile))
+      CreatureTileSafetyChecker ctsc;
+      bool tile_available_for_creature = MapUtils::is_tile_available_for_creature(creature, new_tile);
+      bool tile_safe_for_creature = ctsc.is_tile_safe_for_creature(creature, new_tile);
+
+      if (!(tile_available_for_creature && tile_safe_for_creature))
       {
-        return CANNOT_MOVE_SCORE;
+        return WILL_NOT_MOVE_SCORE;
+      }
+
+      FeaturePtr feature = new_tile->get_feature();
+
+      if (feature != nullptr && feature->get_allows_escape())
+      {
+        return HAS_ESCAPE_SCORE;
       }
 
       const auto creatures = view_map->get_creatures();
@@ -2999,6 +3028,70 @@ string MapUtils::get_drop_sound(TileSuperType tst)
   }
 
   return sound_id;
+}
+
+// Blind the creatures around another creature. This can be due to
+// dropping an unstable item, or for other reasons. Creatures don't
+// like being blinded, though!
+void MapUtils::blind_adjacent_creatures(CreaturePtr attacking_creature, MapPtr map, const Coordinate& centre_coord)
+{
+  if (map != nullptr)
+  {
+    BlindedCalculator bc;
+    HostilityManager hm;
+
+    vector<Coordinate> adj_coords = CoordUtils::get_adjacent_map_coordinates(map->size(), centre_coord.first, centre_coord.second);
+    StatusEffectPtr se = StatusEffectFactory::create_status_effect(attacking_creature, StatusIdentifiers::STATUS_ID_BLINDED, "");
+    int danger_level = 1;
+    string attack_cr_id;
+
+    if (attacking_creature != nullptr)
+    {
+      danger_level = attacking_creature->get_level().get_current();
+      attack_cr_id = attacking_creature->get_id();
+    }
+
+    for (const auto& a_c : adj_coords)
+    {
+      TilePtr tile = map->at(a_c);
+
+      if (tile != nullptr && tile->has_creature())
+      {
+        CreaturePtr adj_cr = tile->get_creature();
+
+        // The attacking creature instinctively shuts their eyes and isn't
+        // affected by the explosion of light.
+        if (attack_cr_id != adj_cr->get_id() &&
+            RNG::percent_chance(bc.pct_chance_effect(adj_cr, BLIND_ADJACENT_CREATURES_EFFECT_BONUS)))
+        {
+          se->apply_change(adj_cr, danger_level);
+          hm.set_hostility_to_creature(adj_cr, attack_cr_id, ThreatConstants::ACTIVE_THREAT_RATING);
+        }
+      }
+    }
+  }
+}
+
+vector<TileType> MapUtils::get_adjacent_tile_types(MapPtr map, const Coordinate& c)
+{
+  vector<TileType> adjacent_tts;
+
+  if (map != nullptr)
+  {
+    vector<Coordinate> adjacent_coords = CoordUtils::get_adjacent_map_coordinates(map->size(), c.first, c.second);
+
+    for (const auto& ac : adjacent_coords)
+    {
+      TilePtr tile = map->at(ac);
+
+      if (tile != nullptr)
+      {
+        adjacent_tts.push_back(tile->get_tile_type());
+      }
+    }
+  }
+
+  return adjacent_tts;
 }
 
 #ifdef UNIT_TESTS

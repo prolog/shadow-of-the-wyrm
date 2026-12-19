@@ -57,6 +57,9 @@ namespace SOTW
       // maps at the specific depth always have the necessary properties.
       virtual std::map<std::string, std::string> get_depth_properties() const;
 
+      virtual void set_adjacent_tile_types(const std::vector<TileType>& new_adjacent_tile_types);
+      virtual std::vector<TileType> get_adjacent_tile_types() const;
+
       // Generator filters are used to generate creatures - creatures who match
       // the tile type and all the generator filters are included when considering
       // the set of creatures to generate.
@@ -91,6 +94,8 @@ namespace SOTW
       virtual void initialize(MapPtr map, const int danger_level);
       virtual void fill(const MapPtr map, const TileType& tile_type);
       virtual void fill(const MapPtr map, const std::vector<std::pair<TileType, int>>& tiles);
+      virtual void fill_with_overlay(MapPtr map, const TileType fill_tt, const TileType overlay_tt, const int y_bound, const int x_bound);
+      virtual void round_overlay_corners(MapPtr map, const int y_bounds, const int x_bounds, const TileType erosion_tile_type);
       virtual bool place_staircase(MapPtr current_map, const int row, const int col, const TileType tile_type, const TileType tile_subtype, const Direction direction, const bool link_to_map_exit_id, const bool set_as_player_default_location, const std::string& extra_desc = "");
       virtual bool place_up_staircase(MapPtr current_map, const int row, const int col, const TileType tile_subtype, const Direction direction, const bool link_to_map_exit_id, const bool set_as_player_default_location, const std::string& extra_desc = "");
       virtual bool place_down_staircase(MapPtr current_map, const int row, const int col, const TileType tile_subtype, const Direction direction, const bool link_to_map_exit_id, const bool set_as_player_default_location, const std::string& extra_desc = "");
@@ -115,6 +120,7 @@ namespace SOTW
       TileType map_terrain_type;
       int danger_level;
       std::map<std::string, std::string> additional_properties;
+      std::vector<TileType> adjacent_tile_types;
 
       // Displayed when the player enters a map for the first time.  Room messages, basically.
       std::vector<std::string> feature_entry_text_sids; 

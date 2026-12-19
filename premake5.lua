@@ -1,4 +1,6 @@
 #!lua
+cppdialect "C++17"
+
 -- Additional include dir for Lua, if necessary.
 --
 -- If installed in your home directory, use an absolute path.  Issues have

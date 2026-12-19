@@ -2632,7 +2632,7 @@
 			<UserPlayable>1</UserPlayable>
 			<NameSID>CLASS_1_NAME</NameSID>
 			<ShortDescriptionSID>CLASS_1_SHORT_DESC</ShortDescriptionSID>
-			<DescriptionSID>CLASS_1_DESC</DescriptionSID>
+			<DescriptionSID>ADVENTURER_TEXT_DETAILS_SID</DescriptionSID>
 			<DisplayAbbreviationSID>CLASS_1_ABRV</DisplayAbbreviationSID>
 			<ClassInitialModifiers>
 				<StrengthModifier>0</StrengthModifier>
@@ -3657,6 +3657,12 @@
 				<Arcane>0.0</Arcane>
 				<Lightning>0.0</Lightning>
 			</Resistances>
+			<EffectImmunities>
+				<Immune>_mute</Immune>
+				<Immune>_para</Immune>
+				<Immune>_stone</Immune>
+				<Immune>_spellb</Immune>
+			</EffectImmunities>
 			<Skills>
 				<GeneralSkills>
 					<Awareness>15</Awareness>
@@ -4993,6 +4999,9 @@
 				<Arcane>0.0</Arcane>
 				<Lightning>0.0</Lightning>
 			</Resistances>
+			<EffectImmunities>
+				<Immune>_stone</Immune>
+			</EffectImmunities>
 			<Skills>
 				<GeneralSkills>
 					<Awareness>20</Awareness>
@@ -7554,6 +7563,39 @@
 				</Sprite>
 			</Symbol>
 		</MagicalTreeTile>
+		<IceFieldTile>
+			<Symbol>
+				<Char>.</Char>
+				<Colour>15</Colour>
+				<Sprite>
+					<ID>til</ID>
+					<Row>1</Row>
+					<Col>3</Col>
+				</Sprite>
+			</Symbol>
+		</IceFieldTile>
+		<IceTile>
+			<Symbol>
+				<Char>.</Char>
+				<Colour>15</Colour>
+				<Sprite>
+					<ID>til</ID>
+					<Row>1</Row>
+					<Col>3</Col>
+				</Sprite>
+			</Symbol>
+		</IceTile>
+		<IcebergTile>
+			<Symbol>
+				<Char>^</Char>
+				<Colour>15</Colour>
+				<Sprite>
+					<ID>til</ID>
+					<Row>1</Row>
+					<Col>2</Col>
+				</Sprite>
+			</Symbol>
+		</IcebergTile>
 	</Tiles>
 	<Traps>
 		<Trap id="fireball_trap">
@@ -7796,11 +7838,6 @@
 					<Col>4</Col>
 				</Sprite>
 			</Trigger>
-			<Damage piercing="1">
-				<NumDice>1</NumDice>
-				<NumSides>1</NumSides>
-				<Type>1</Type>
-			</Damage>
 			<Effect>5</Effect>
 			<Uses>5</Uses>
 		</Trap>
@@ -8356,12 +8393,14 @@
 			<Col>96</Col>
 			<ShortDescriptionSID>STARTING_LOCATION_ISEN_DUN_SHORT</ShortDescriptionSID>
 			<DescriptionSID>STARTING_LOCATION_ISEN_DUN</DescriptionSID>
+			<InfoSID>STARTING_LOCATION_ISEN_DUN_INFO</InfoSID>
 		</StartingLocation>
 		<StartingLocation id="02_carcassia">
 			<Row>47</Row>
 			<Col>53</Col>
 			<ShortDescriptionSID>STARTING_LOCATION_CARCASSIA_SHORT</ShortDescriptionSID>
 			<DescriptionSID>STARTING_LOCATION_CARCASSIA</DescriptionSID>
+			<InfoSID>STARTING_LOCATION_CARCASSIA_INFO</InfoSID>
 		</StartingLocation>
 	</StartingLocations>
 	<Scripts>
@@ -8449,7 +8488,7 @@
 		<Recipe id="br_07_uncursing">
 			<Ingredients>
 				<Ingredient><ID>_magici_shard</ID></Ingredient>
-				<Ingredient><Random rand_min="2" rand_max="3">wildflower</Random></Ingredient>
+				<Ingredient rand_min="2" rand_max="3"><Random>wildflower</Random></Ingredient>
 			</Ingredients>
 			<Skill>7</Skill>
 			<Min>30</Min>
@@ -8511,7 +8550,7 @@
 						<Amount>2</Amount>
 					</Quantity>
 				</Ingredient>
-				<Ingredient><Random rand_min="1" rand_max="3">wildflower</Random></Ingredient>
+				<Ingredient rand_min="1" rand_max="3"><Random>wildflower</Random></Ingredient>
 			</Ingredients>
 			<Skill>7</Skill>
 			<Min>60</Min>
@@ -8727,6 +8766,12 @@
 			</Effect>
 			<Effect id="_exit_map">
 				<Location>assets/sound/effects/exit_map.wav</Location>
+			</Effect>
+			<Effect id="_exit_map_fly">
+				<Location>assets/sound/effects/exit_map_fly.wav</Location>
+			</Effect>
+			<Effect id="_exit_map_water">
+				<Location>assets/sound/effects/exit_map_water.wav</Location>
 			</Effect>
 			<Effect id="_splash">
 				<Location>assets/sound/effects/splash.wav</Location>

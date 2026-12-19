@@ -27,7 +27,7 @@ const int Item::MIN_ENCHANT_VALUE_INCR = 40;
 Item::Item()
 : value(0), quantity(1), readable(false), worn_location(EquipmentWornLocation::EQUIPMENT_WORN_NONE), status(ItemStatus::ITEM_STATUS_UNCURSED), status_identified(false), 
 item_identified(false), auto_curse(false), artifact(false), hands_required(1), type(ItemType::ITEM_TYPE_MISC), symbol('?', Colour::COLOUR_UNDEFINED), colour(Colour::COLOUR_UNDEFINED), 
-identification_type(ItemIdentificationType::ITEM_IDENTIFY_ON_SUCCESSFUL_USE), effect(EffectType::EFFECT_TYPE_NULL), material(MaterialType::MATERIAL_TYPE_WOOD),
+identification_type(ItemIdentificationType::ITEM_IDENTIFY_ON_GENERATION), effect(EffectType::EFFECT_TYPE_NULL), material(MaterialType::MATERIAL_TYPE_WOOD),
 glowing(false), remaining_enchants(8), remaining_smithings(8), unpaid(false)
 {
   resistances.set_all_resistances_to(0);
@@ -73,6 +73,7 @@ bool Item::operator==(const Item& i) const
   result = result && (additional_properties == i.additional_properties);
   result = result && (event_scripts == i.event_scripts);
   result = result && (unpaid == i.unpaid);
+  result = result && (effect_immunities == i.effect_immunities);
 
   return result;
 }
@@ -358,6 +359,12 @@ ItemIdentificationType Item::get_identification_type() const
   return identification_type;
 }
 
+bool Item::get_should_identify_on_equip() const
+{
+  return (identification_type == ItemIdentificationType::ITEM_IDENTIFY_ON_GENERATION ||
+          identification_type == ItemIdentificationType::ITEM_IDENTIFY_ON_EQUIP);
+}
+
 void Item::set_lock_id(const string& new_lock_id)
 {
   set_additional_property(ItemProperties::ITEM_PROPERTIES_LOCK_ID, new_lock_id);
@@ -387,6 +394,7 @@ bool Item::matches(std::shared_ptr<Item> i) const
     }
 
     match = match && (usage_description_sid == i->get_usage_description_sid());
+    match = match && (codex_description_sid == i->get_codex_description_sid());
     match = match && (description_sid       == i->get_description_sid()      );
     match = match && (status_identified     == i->get_status_identified()    );
     match = match && (value                 == i->get_value()                );
@@ -965,6 +973,16 @@ bool Item::get_floats() const
   return floats;
 }
 
+void Item::set_effect_immunities(const set<string>& new_effect_immunities)
+{
+  effect_immunities = new_effect_immunities;
+}
+
+set<string> Item::get_effect_immunities() const
+{
+  return effect_immunities;
+}
+
 void Item::increase_value(const int num_points)
 {
   for (int i = 0; i < num_points; i++)
@@ -1021,6 +1039,7 @@ bool Item::serialize(ostream& stream) const
   }
   
   Serialize::write_bool(stream, unpaid);
+  Serialize::write_string_set(stream, effect_immunities);
 
   return true;
 }
@@ -1079,6 +1098,7 @@ bool Item::deserialize(istream& stream)
   }
 
   Serialize::read_bool(stream, unpaid);
+  Serialize::read_string_set(stream, effect_immunities);
 
   return true;
 }

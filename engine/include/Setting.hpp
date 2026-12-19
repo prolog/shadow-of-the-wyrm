@@ -41,12 +41,20 @@ class Setting
     static const std::string FULL_STOP_AFTER_OPTIONS;
     static const std::string DISPLAY_LOCATION;
     static const std::string DISPLAY;
+    static const std::string DISPLAY_SETTING_COLOUR;
+    static const std::string DISPLAY_SETTING_MONOCHROME_COLOUR;
+    static const std::string DISPLAY_SETTING_CURSOR_MODE;
     static const std::string DISPLAY_SDL_RENDERER;
     static const std::string DISPLAY_SDL_WINDOW_MODE;
     static const std::string DISPLAY_SDL_WINDOW_SIZE;
     static const std::string DISPLAY_SDL_INTEGER_SCALING;
     static const std::string DISPLAY_FONT;
     static const std::string DISPLAY_SPLASH_IMAGE;
+    static const std::string DISPLAY_HEADER_DECORATIVE_CHAR;
+    static const std::string DISPLAY_HEADER_DECORATIVE_LEFT;
+    static const std::string DISPLAY_HEADER_DECORATIVE_RIGHT;
+    static const std::string DISPLAY_HEADER_TEXT_COLOUR;
+    static const std::string DISPLAY_PROMPT_TEXT_COLOUR;
     static const std::string DISPLAY_TILE_SIZE;
     static const std::string DISPLAY_TILE_GLYPHS_PER_LINE;
     static const std::string DISPLAY_NUM_GLYPHS;
@@ -65,6 +73,7 @@ class Setting
     static const std::string AUTOPICKUP_IGNORE_SPECIFIED_ITEMS;
     static const std::string AUTOPICKUP_IGNORE_ITEM_IDS;
     static const std::string PROMPT_ON_STACK_PICKUP;
+    static const std::string PROMPT_ON_STACK_OFFERING;
     static const std::string AUTOMELEE;
     static const std::string AUTOMOVE_ALWAYS_STOP_ON_ITEMS;
     static const std::string CHECKPOINT_SAVE;
@@ -94,6 +103,7 @@ class Setting
     static const std::string MUSIC_ENABLED;
     static const std::string ALWAYS_GIVE_ORDERS_TO_ALL_FOLLOWERS_IN_RANGE;
     static const std::string ASSET_DIR_SUFFIX;
+    static const std::string PERIODICALLY_UPDATE_CREATURES;
 
     // world map cellular automata terrain has the form below: as well as FIELD,
     // there is also FOREST, HILLS, MOUNTAINS, SCRUBLAND, MARSHES, DESERT.

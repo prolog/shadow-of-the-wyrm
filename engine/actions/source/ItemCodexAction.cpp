@@ -18,6 +18,7 @@
 #include "TextDisplayScreen.hpp"
 #include "TextFormatSpecifiers.hpp"
 #include "TextKeys.hpp"
+#include "TextMessages.hpp"
 
 using namespace std;
 
@@ -29,7 +30,9 @@ ItemCodexAction::ItemCodexAction()
 }
 
 // Show the details of the most applicable item, given the search.
-// Looking up an item is always free.
+// Looking up an item is always free. Because this function is search-based
+// (ie, not checking an individual item in the inventory), skip any
+// blindness checks.
 ActionCostValue ItemCodexAction::item_details(CreaturePtr creature) const
 {
   ActionCostValue acv = get_action_cost_value(creature);
@@ -58,7 +61,7 @@ ActionCostValue ItemCodexAction::item_details(CreaturePtr creature) const
 
       if (item != nullptr)
       {
-        acv = item_details(creature, item, false);
+        acv = item_details(creature, item, true);
       }
       else
       {
@@ -90,6 +93,7 @@ ActionCostValue ItemCodexAction::item_details(CreaturePtr creature, ItemPtr item
 {
   if (creature != nullptr && item != nullptr)
   {
+    IMessageManager& manager = MMF::instance();
     ItemIdentifier iid;
 
     if (iid.get_item_identified(item->get_base_id()))
@@ -100,12 +104,14 @@ ActionCostValue ItemCodexAction::item_details(CreaturePtr creature, ItemPtr item
       {
         display_codex_item(item);
       }
+      else
+      {
+        string msg = StringTable::get(ItemTextKeys::ITEM_BLIND_UNSURE);
+        manager.alert(msg);
+      }
     }
     else
     {
-      // Assumption is that it's only ever the player calling this.
-      // This is overlaid over the inventory screen, so use an alert.
-      IMessageManager& manager = MMF::instance();
       string msg = StringTable::get(ItemTextKeys::ITEM_CODEX_NO_INFORMATION_FOUND);
       manager.alert(msg);
     }
@@ -253,16 +259,31 @@ void ItemCodexAction::add_item_details_to_codex(ItemPtr item, CodexDescriber* co
 {
   if (item != nullptr && codex_desc != nullptr)
   {
+    TextDisplayFormatter tdf;
     string details = codex_desc->describe_details();
 
     if (!details.empty())
     {
-      TextDisplayFormatter tdf;
       vector<string> details_text = tdf.format_text(details);
 
       for (const string& detail_line : details_text)
       {
         codex_text.push_back(make_pair(Colour::COLOUR_WHITE, detail_line));
+      }
+
+      codex_text.push_back(make_pair(Colour::COLOUR_WHITE, separator));
+    }
+
+    set<string> effect_immunities = item->get_effect_immunities();
+    string immunities = TextMessages::get_effect_immunities_message(effect_immunities);
+
+    if (!effect_immunities.empty())
+    {
+      vector<string> ei_text = tdf.format_text(immunities);
+
+      for (const string& ei_line : ei_text)
+      {
+        codex_text.push_back(make_pair(Colour::COLOUR_WHITE, ei_line));
       }
 
       codex_text.push_back(make_pair(Colour::COLOUR_WHITE, separator));

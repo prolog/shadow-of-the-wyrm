@@ -77,25 +77,48 @@ const string TextMessages::SHIPWRECK_REASON                   = "SHIPWRECK_REASO
 const string TextMessages::SHIPWRECK_SHIP_NAME_POSSESSIVE     = "SHIPWRECK_SHIP_NAME_POSSESSIVE";
 const string TextMessages::SHIPWRECK_SHIP_NAME_POSSESSOR      = "SHIPWRECK_SHIP_NAME_POSSESSOR";
 const string TextMessages::SHIPWRECK_SHIP_NAME_POSSESSEE      = "SHIPWRECK_SHIP_NAME_POSSESSEE";
+const string TextMessages::EFFECT_IMMUNITIES                  = "EFFECT_IMMUNITIES";
 
 string TextMessages::get_full_header_text(const string& header, const uint num_cols)
 {
   ostringstream ss;
+  string decorative_char = Game::instance().get_settings_ref().get_setting(Setting::DISPLAY_HEADER_DECORATIVE_CHAR);
+  string decorative_left = Game::instance().get_settings_ref().get_setting(Setting::DISPLAY_HEADER_DECORATIVE_LEFT);
+  string decorative_right = Game::instance().get_settings_ref().get_setting(Setting::DISPLAY_HEADER_DECORATIVE_RIGHT);
+
+  if (decorative_char.empty())
+  {
+    decorative_char = "-";
+  }
+
+  decorative_char = decorative_char[0];
+
+  if (decorative_left.empty())
+  {
+    decorative_left = decorative_char;
+  }
+
+  if (decorative_right.empty())
+  {
+    decorative_right = decorative_char;
+  }
 
   size_t header_text_size = header.size();
   unsigned int header_start = (num_cols / 2) - (header_text_size / 2);
   unsigned int header_end = (num_cols / 2) - (header_text_size / 2) + header_text_size;
 
-  for (unsigned int i = 0; i < header_start - 1; i++)
+  for (unsigned int i = 0; i < header_start - 2; i++)
   {
-    ss << "-";
+    ss << decorative_char;
   }
 
+  ss << decorative_left;
   ss << " " << header << " ";
+  ss << decorative_right;
 
-  for (unsigned int i = header_end + 1; i < num_cols; i++)
+  for (unsigned int i = header_end + 2; i < num_cols; i++)
   {
-    ss << "-";
+    ss << decorative_char;
   }
 
   return ss.str();
@@ -307,6 +330,7 @@ string TextMessages::get_confirmation_message(const string& query_or_sid)
 
 string TextMessages::get_area_entrance_message_given_terrain_type(const TileType type)
 {
+  static_assert(TileType::TILE_TYPE_LAST == TileType(58), "Unexpected TileType::TILE_TYPE_LAST");
   string entrance_message;
   
   switch(type)
@@ -373,6 +397,15 @@ string TextMessages::get_area_entrance_message_given_terrain_type(const TileType
       break;
     case TileType::TILE_TYPE_AIR:
       entrance_message = StringTable::get(EntranceTextKeys::ENTRANCE_AIR);
+      break;
+    case TileType::TILE_TYPE_WILD_ORCHARD:
+      entrance_message = StringTable::get(EntranceTextKeys::ENTRANCE_WILD_ORCHARD);
+      break;
+    case TileType::TILE_TYPE_ICE_FIELD:
+      entrance_message = StringTable::get(EntranceTextKeys::ENTRANCE_ICE_FIELD);
+      break;
+    case TileType::TILE_TYPE_ICEBERG:
+      entrance_message = StringTable::get(EntranceTextKeys::ENTRANCE_ICEBERG);
       break;
     case TileType::TILE_TYPE_UNDEFINED:
     case TileType::TILE_TYPE_WHEAT:
@@ -964,4 +997,37 @@ string TextMessages::get_shipwreck_message()
   }
 
   return shipwreck_msg;
+}
+
+string TextMessages::get_effect_immunities_message(const set<string>& effect_immunities)
+{
+  ostringstream ss;
+
+  if (!effect_immunities.empty())
+  {
+    ss << StringTable::get(TextMessages::EFFECT_IMMUNITIES) << ": ";
+
+    {
+      size_t cnt = 0;
+      for (auto e_it = effect_immunities.begin(); e_it != effect_immunities.end(); e_it++)
+      {
+        string status = StatusAilmentTextKeys::get_status_for_identifier(*e_it);
+        string status_text = StringTable::get(status);
+
+        if (!status_text.empty())
+        {
+          ss << status_text;
+
+          if (cnt < effect_immunities.size() - 1)
+          {
+            ss << ", ";
+          }
+        }
+
+        cnt++;
+      }
+    }
+  }
+
+  return ss.str();
 }

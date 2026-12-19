@@ -1238,6 +1238,78 @@ bool CreatureUtils::is_grouped(CreaturePtr creature1, CreaturePtr creature2)
   return grouped;
 }
 
+set<string> CreatureUtils::get_effect_immunities(CreaturePtr creature)
+{
+  set<string> all_effect_immunities;
+
+  if (creature != nullptr)
+  {
+    RaceManager rm;
+    Race* race = rm.get_race(creature->get_race_id());
+
+    if (race != nullptr)
+    {
+      set<string> r_e_im = race->get_effect_immunities();
+      all_effect_immunities.insert(r_e_im.begin(), r_e_im.end());
+    }
+
+    ClassManager cm;
+    Class* cur_class = cm.get_class(creature->get_class_id());
+
+    if (cur_class != nullptr)
+    {
+      set<string> c_e_im = cur_class->get_effect_immunities();
+      all_effect_immunities.insert(c_e_im.begin(), c_e_im.end());
+    }
+
+    const EquipmentMap& equipment = creature->get_equipment().get_equipment();
+    for (const auto& eq_pair : equipment)
+    {
+      ItemPtr item = eq_pair.second;
+
+      if (item != nullptr)
+      {
+        set<string> i_e_im = item->get_effect_immunities();
+        all_effect_immunities.insert(i_e_im.begin(), i_e_im.end());
+      }
+    }
+  }
+
+  return all_effect_immunities;
+}
+
+uint CreatureUtils::get_quantity_with_message(CreaturePtr creature, const uint max_quantity, const string& message_sid)
+{
+  if (creature && creature->get_is_player())
+  {
+    IMessageManager& manager = MMF::instance(MessageTransmit::SELF, creature, true);
+    Game& game = Game::instance();
+    game.update_display(creature, game.get_current_map(), creature->get_decision_strategy()->get_fov_map(), false);
+
+    // Prompt the user in the message buffer
+    string quantity_prompt = StringTable::get(message_sid);
+
+    manager.add_new_message(quantity_prompt);
+    manager.send();
+  }
+
+  // Get quantity
+  return creature->get_decision_strategy()->get_count(max_quantity);
+}
+
+bool CreatureUtils::is_immune_to_status(CreaturePtr creature, const std::string& status_id)
+{
+  bool immune = false;
+
+  if (creature != nullptr)
+  {
+    set<string> all_effect_immunities = get_effect_immunities(creature);
+    immune = all_effect_immunities.find(status_id) != all_effect_immunities.end();
+  }
+
+  return immune;
+}
+
 #ifdef UNIT_TESTS
 #include "unit_tests/CreatureUtils_test.cpp"
 #endif

@@ -1,5 +1,6 @@
 #include "Conversion.hpp"
 #include "CitySectorTypes.hpp"
+#include "CreatureProperties.hpp"
 #include "Date.hpp"
 #include "GameEnvTextKeys.hpp"
 #include "Log.hpp"
@@ -19,7 +20,7 @@ using namespace std;
 #define lua_exportConstStr(ls, name) { lua_pushstring(ls, name); lua_setglobal(ls, #name); }
 
 // Create a new Lua state object, and open the libraries.
-ScriptEngine::ScriptEngine()
+ScriptEngine::ScriptEngine() : script_dir("scripts/")
 {
   initialize_state();
 }
@@ -91,9 +92,10 @@ void ScriptEngine::initialize_state()
 
 void ScriptEngine::load_modules()
 {
+  string env_location = script_dir + "env.lua";
   // Update the environment so that the "/script" directory 
   // and certain subdirectories are assumed.
-  if (luaL_loadfile(L, "scripts/env.lua") || lua_pcall(L, 0, 0, 0))
+  if (luaL_loadfile(L, env_location.c_str()) || lua_pcall(L, 0, 0, 0))
   {
     log_error();
   }
@@ -199,8 +201,11 @@ void ScriptEngine::set_constants(lua_State* ls)
   lua_exportConst(ls, CTILE_TYPE_FLOATING_TOWER);
   lua_exportConst(ls, CTILE_TYPE_VOID);
   lua_exportConst(ls, CTILE_TYPE_MAGICAL_TREE);
+  lua_exportConst(ls, CTILE_TYPE_ICE_FIELD);
+  lua_exportConst(ls, CTILE_TYPE_ICEBERG);
+  lua_exportConst(ls, CTILE_TYPE_ICE);
 
-  static_assert(TileType::TILE_TYPE_LAST == TileType(55), "Unrecognized TILE_TYPE_LAST");
+  static_assert(TileType::TILE_TYPE_LAST == TileType(58), "Unrecognized TILE_TYPE_LAST");
 
   lua_exportConst(ls, CITEM_FILTER_NONE);
   lua_exportConst(ls, CITEM_FILTER_UNIDENTIFIED);
@@ -380,6 +385,8 @@ void ScriptEngine::set_constants(lua_State* ls)
   lua_exportConstStr(ls, CMUSIC_EVENT_CARCASSIA);
   lua_exportConstStr(ls, CMUSIC_EVENT_WAVES);
   lua_exportConstStr(ls, CMUSIC_EVENT_FAIRY);
+
+  lua_exportConstStr(ls, CCREATURE_PROPERTIES_ROBBED);
 }
 
 string ScriptEngine::get_table_str(lua_State* ls, const string& key)
@@ -425,7 +432,7 @@ bool ScriptEngine::execute(const string& script, const map<string, string>& scri
     }
     else
     {
-      string script_file = "scripts/" + script;
+      string script_file = script_dir + script;
 
       // Init the table
       lua_newtable(L);

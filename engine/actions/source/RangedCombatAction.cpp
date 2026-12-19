@@ -4,7 +4,6 @@
 #include "CombatManager.hpp"
 #include "CombatTextKeys.hpp"
 #include "Conversion.hpp"
-#include "CoordUtils.hpp"
 #include "CreatureProperties.hpp"
 #include "CurrentCreatureAbilities.hpp"
 #include "IFeatureManipulatorFactory.hpp"
@@ -15,7 +14,6 @@
 #include "ItemIdentifier.hpp"
 #include "ItemManager.hpp"
 #include "ItemProperties.hpp"
-#include "MapCursor.hpp"
 #include "MapTranslator.hpp"
 #include "MapUtils.hpp"
 #include "MessageManagerFactory.hpp"
@@ -155,13 +153,13 @@ ActionCostValue RangedCombatAction::fire_weapon_at_tile(CreaturePtr creature, co
 
       if (target_tile != nullptr)
       {
-        pair<bool, bool> firing_details = check_target_tile_for_friendly_creature(creature, target_tile);
+        vector<Coordinate> attack_path = RangedCombatUtils::get_actual_coordinates_given_missile_path(creature, creature_coords, target_coords, current_map);
+        pair<bool, bool> firing_details = check_flight_path_for_friendly_creature(creature, current_map, attack_path);
 
         if (firing_details.first)
         {
           // Get the attack path so that we can determine the actual target coords,
           // and create an animation if necessary.
-          vector<Coordinate> attack_path = RangedCombatUtils::get_actual_coordinates_given_missile_path(creature, creature_coords, target_coords, current_map);
           MovementPath animation_frames;
 
           for (const Coordinate& c : attack_path)
@@ -214,6 +212,7 @@ ActionCostValue RangedCombatAction::fire_weapon_at_tile(CreaturePtr creature, co
 void RangedCombatAction::fire_at_given_coordinates(CreaturePtr creature, MapPtr current_map, const Coordinate& target_coords)
 {
   bool ammo_auto_destroy = false;
+  bool should_target_feature = false;
 
   TilePtr tile = current_map->at(target_coords);
   CreaturePtr target_creature = tile->get_creature();
@@ -254,10 +253,16 @@ void RangedCombatAction::fire_at_given_coordinates(CreaturePtr creature, MapPtr 
     }
     else
     {
-      cm.attack(creature, target_creature, AttackType::ATTACK_TYPE_RANGED);
+      auto attack_details = cm.attack(creature, target_creature, AttackType::ATTACK_TYPE_RANGED);
+
+      if (!attack_details.second && target_feature != nullptr)
+      {
+        should_target_feature = true;
+      }
     }
   }
-  else if (target_feature)
+
+  if (target_feature != nullptr && should_target_feature)
   {
     FeatureManipulatorPtr feature_manipulator = IFeatureManipulatorFactory::create_manipulator(target_feature);
 
@@ -271,7 +276,7 @@ void RangedCombatAction::fire_at_given_coordinates(CreaturePtr creature, MapPtr 
 
   if (!ammo_auto_destroy)
   {
-    ammunition_destroyed = destroy_ammunition_or_drop_on_tile(creature, tile);
+    ammunition_destroyed = destroy_ammunition_or_drop_on_tile(creature, current_map, tile, target_coords);
   }
 
   // If the ammunition is destroyed, run the appropriate script.
@@ -327,7 +332,7 @@ void RangedCombatAction::add_ranged_combat_message(CreaturePtr creature, Creatur
 }
 
 // Either destroy the ammunition, or drop it on the appropriate tile.
-bool RangedCombatAction::destroy_ammunition_or_drop_on_tile(CreaturePtr creature, TilePtr tile)
+bool RangedCombatAction::destroy_ammunition_or_drop_on_tile(CreaturePtr creature, MapPtr map, TilePtr tile, const Coordinate& coords)
 {
   bool ammunition_destroyed = true;
   // Drop ammo on tile, assuming the ammunition survived being fired.
@@ -375,6 +380,7 @@ bool RangedCombatAction::destroy_ammunition_or_drop_on_tile(CreaturePtr creature
     if (unstable)
     {
       manager.add_new_message(TextMessages::get_unstable_drop_message(ammunition->get_quantity()));
+      MapUtils::blind_adjacent_creatures(creature, map, coords);
     }
     else
     {
@@ -397,26 +403,36 @@ bool RangedCombatAction::destroy_ammunition_or_drop_on_tile(CreaturePtr creature
   return ammunition_destroyed;
 }
 
-pair<bool, bool> RangedCombatAction::check_target_tile_for_friendly_creature(CreaturePtr creature, TilePtr target_tile)
+pair<bool, bool> RangedCombatAction::check_flight_path_for_friendly_creature(CreaturePtr creature, MapPtr map, const vector<Coordinate>& flight_path)
 {
   pair<bool, bool> firing_details(true, false);
 
-  // Is there a friendly creature present?
-  if (target_tile->has_creature())
+  if (creature != nullptr && map != nullptr)
   {
-    CreaturePtr target_creature = target_tile->get_creature();
-
-    if (!target_creature->get_decision_strategy()->get_threats_ref().has_threat(creature->get_id()).first)
+    for (const auto& c : flight_path)
     {
-      if (creature->get_is_player())
-      {
-        IMessageManager& manager = MMF::instance();
-        manager.add_new_confirmation_message(TextMessages::get_confirmation_message(TextKeys::DECISION_ATTACK_FRIENDLY_CREATURE));
-        firing_details.first = creature->get_decision_strategy()->get_confirmation();
+      TilePtr target_tile = map->at(c);
 
-        if (firing_details.first)
+      // Is there a friendly creature present?
+      if (target_tile != nullptr && target_tile->has_creature())
+      {
+        CreaturePtr target_creature = target_tile->get_creature();
+
+        if (!target_creature->get_decision_strategy()->get_threats_ref().has_threat(creature->get_id()).first)
         {
-          firing_details.second = true;
+          if (creature->get_is_player())
+          {
+            // Check to see if we still want to fire, but only check once.
+            IMessageManager& manager = MMF::instance();
+            manager.add_new_confirmation_message(TextMessages::get_confirmation_message(TextKeys::DECISION_ATTACK_FRIENDLY_CREATURE));
+            firing_details.first = creature->get_decision_strategy()->get_confirmation();
+
+            if (firing_details.first)
+            {
+              firing_details.second = true;
+              break;
+            }
+          }
         }
       }
     }

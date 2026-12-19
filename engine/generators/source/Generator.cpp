@@ -147,11 +147,12 @@ void Generator::generate_treasure(MapPtr map)
 {
   string min_underwater_lore_s = get_additional_property(TileProperties::TILE_PROPERTY_UNDERWATER_MIN_LORE_REQUIRED);
 
-  // If there's a shipwreck, copy the lore details to the map so it can be used
+  // If there's a shipwreck, copy the lore/revealed details to the map so it can be used
   // by the underwater generator.
   if (!min_underwater_lore_s.empty())
   {
     map->set_property(TileProperties::TILE_PROPERTY_UNDERWATER_MIN_LORE_REQUIRED, min_underwater_lore_s);
+    map->set_property(TileProperties::TILE_PROPERTY_REVEALED_SHIPWRECK, get_additional_property(TileProperties::TILE_PROPERTY_REVEALED_SHIPWRECK));
   }
 
   string min_lore_s = get_additional_property(TileProperties::TILE_PROPERTY_MIN_LORE_REQUIRED);
@@ -411,6 +412,59 @@ void Generator::fill(const MapPtr map, const vector<pair<TileType, int>>& tile_p
   }
 }
 
+void Generator::fill_with_overlay(MapPtr map, const TileType fill_tt, const TileType overlay_tt, const int y_bound, const int x_bound)
+{
+  if (map != nullptr)
+  {
+    Dimensions dim = map->size();
+    int rows = dim.get_y();
+    int cols = dim.get_x();
+
+    TileGenerator tg;
+    TilePtr tile;
+    TileType tt = TileType::TILE_TYPE_UNDEFINED;
+
+    for (int y = 0; y < rows; y++)
+    {
+      for (int x = 0; x < cols; x++)
+      {
+        tt = overlay_tt;
+
+        if (y <= y_bound || y >= rows - y_bound || x <= x_bound || x >= cols - x_bound)
+        {
+          tt = fill_tt;
+        }
+
+        tile = tg.generate(tt);
+        map->insert({ y, x }, tile);
+      }
+    }
+  }
+}
+
+// Round the edges by eroding the corners
+void Generator::round_overlay_corners(MapPtr map, const int y_bounds, const int x_bounds, const TileType erosion_tile_type)
+{
+  if (map != nullptr)
+  {
+    TileGenerator tg;
+    Dimensions dim = map->size();
+    int rows = dim.get_y();
+    int cols = dim.get_x();
+
+    vector<Coordinate> corners = { {y_bounds + 1, x_bounds + 1},
+                                   {y_bounds + 1, cols - x_bounds - 1},
+                                   {rows - y_bounds - 1, cols - x_bounds - 1},
+                                   {rows - y_bounds - 1, x_bounds + 1 } };
+
+    for (const auto& corner : corners)
+    {
+      TilePtr tile = tg.generate(erosion_tile_type);
+      map->insert(corner, tile);
+    }
+  }
+}
+
 // Seed the initial items.  Returns true if the items were created, false otherwise.
 // By default, no initial items are generated.  This function should be overridden
 // for generators where this is expected (dungeons, maybe villages, etc).
@@ -563,6 +617,16 @@ map<string, string> Generator::get_depth_properties() const
 bool Generator::has_additional_property(const string& property_name) const
 {
   return (additional_properties.find(property_name) != additional_properties.end());
+}
+
+void Generator::set_adjacent_tile_types(const vector<TileType>& new_adjacent_tile_types)
+{
+  adjacent_tile_types = new_adjacent_tile_types;
+}
+
+vector<TileType> Generator::get_adjacent_tile_types() const
+{
+  return adjacent_tile_types;
 }
 
 // Maps are not permanent by default.  For certain map types (fields, forests, etc),
@@ -965,6 +1029,9 @@ void Generator::create_properties_and_copy_to_map(MapPtr map)
   {
     set_property_to_generator_and_map(map, MapProperties::MAP_PROPERTIES_DIVINE_FORBIDDEN, divine_forbidden);
   }
+
+  // Always set the world ID.
+  set_property_to_generator_and_map(map, MapProperties::MAP_PROPERTIES_WORLD_ID, get_additional_property(MapProperties::MAP_PROPERTIES_WORLD_ID));
 }
 
 void Generator::set_property_to_generator_and_map(MapPtr map, const string& prop, const string& val)
